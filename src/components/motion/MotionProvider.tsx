@@ -1,0 +1,148 @@
+"use client";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from "react";
+import { usePathname } from "next/navigation";
+import Lenis from "lenis";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+type MotionControls = {
+  pauseScroll: () => void;
+  resumeScroll: () => void;
+  refreshScroll: () => void;
+};
+const MotionContext = createContext<MotionControls | null>(null);
+export function useMotion() {
+  const value = useContext(MotionContext);
+  if (!value) throw new Error("useMotion must be used inside MotionProvider");
+  return value;
+}
+export function MotionProvider({ children }: { children: ReactNode }) {
+  const lenisRef = useRef<Lenis | null>(null);
+  const pathname = usePathname();
+  const pausedRef = useRef(false);
+  const pauseScroll = useCallback(() => {
+    pausedRef.current = true;
+    lenisRef.current?.stop();
+    document.documentElement.dataset.scrollLocked = "true";
+  }, []);
+  const resumeScroll = useCallback(() => {
+    pausedRef.current = false;
+    delete document.documentElement.dataset.scrollLocked;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      lenisRef.current?.start();
+    }
+  }, []);
+  const refreshScroll = useCallback(() => {
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, []);
+  useEffect(() => {
+    let disposed = false;
+    let mediaQuery = window.matchMedia(
+      "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
+    );
+    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const destroyLenis = () => {
+      const current = lenisRef.current;
+      if (!current) return;
+      gsap.ticker.remove(tick);
+      current.off("scroll", onLenisScroll);
+      current.destroy();
+      lenisRef.current = null;
+    };
+    const onLenisScroll = () => ScrollTrigger.update();
+    const tick = (time: number) => lenisRef.current?.raf(time * 1000);
+    const createLenis = () => {
+      if (
+        disposed ||
+        lenisRef.current ||
+        reducedQuery.matches ||
+        !mediaQuery.matches
+      )
+        return;
+      const lenis = new Lenis({
+        autoRaf: false,
+        smoothWheel: true,
+        lerp: 0.085,
+        wheelMultiplier: 0.9,
+        syncTouch: false,
+        touchMultiplier: 1,
+        infinite: false,
+      });
+      lenisRef.current = lenis;
+      lenis.on("scroll", onLenisScroll);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+      if (
+        pausedRef.current ||
+        document.documentElement.dataset.scrollLocked === "true"
+      ) {
+        lenis.stop();
+      }
+    };
+    const syncMode = () => {
+      if (mediaQuery.matches && !reducedQuery.matches) {
+        createLenis();
+      } else {
+        destroyLenis();
+      }
+    };
+    const onScrollLock = (event: Event) => {
+      const custom = event as CustomEvent<{ locked: boolean }>;
+      if (custom.detail?.locked) {
+        pausedRef.current = true;
+        lenisRef.current?.stop();
+      } else {
+        pausedRef.current = false;
+        lenisRef.current?.start();
+      }
+    };
+    const onImageLoad = (event: Event) => {
+      if (event.target instanceof HTMLImageElement) refreshScroll();
+    };
+    const onLayoutRefresh = () => refreshScroll();
+    mediaQuery.addEventListener("change", syncMode);
+    reducedQuery.addEventListener("change", syncMode);
+    window.addEventListener(
+      "signal:scroll-lock",
+      onScrollLock as EventListener,
+    );
+    window.addEventListener("signal:layout-refresh", onLayoutRefresh);
+    document.addEventListener("load", onImageLoad, true);
+    window.addEventListener("load", refreshScroll, { once: true });
+    void document.fonts?.ready.then(refreshScroll);
+    syncMode();
+    return () => {
+      disposed = true;
+      mediaQuery.removeEventListener("change", syncMode);
+      reducedQuery.removeEventListener("change", syncMode);
+      window.removeEventListener(
+        "signal:scroll-lock",
+        onScrollLock as EventListener,
+      );
+      window.removeEventListener("signal:layout-refresh", onLayoutRefresh);
+      document.removeEventListener("load", onImageLoad, true);
+      window.removeEventListener("load", refreshScroll);
+      destroyLenis();
+    };
+  }, [refreshScroll]);
+  useEffect(() => {
+    // App Router has committed the next route. Recalculate once, not per frame.
+    refreshScroll();
+  }, [pathname, refreshScroll]);
+  const controls = useMemo(
+    () => ({ pauseScroll, resumeScroll, refreshScroll }),
+    [pauseScroll, resumeScroll, refreshScroll],
+  );
+  return (
+    <MotionContext.Provider value={controls}>{children}</MotionContext.Provider>
+  );
+}
