@@ -46,7 +46,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     let disposed = false;
-    let mediaQuery = window.matchMedia(
+    const mediaQuery = window.matchMedia(
       "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
     );
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");

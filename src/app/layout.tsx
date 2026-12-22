@@ -4,7 +4,14 @@ import { site } from "@/lib/site";
 import "./globals.css";
 import "./editorial.css";
 
+import { JsonLd } from "@/components/seo/JsonLd";
+import { personJsonLd, professionalServiceJsonLd } from "@/lib/structured-data";
+
 import { SiteShell } from "@/components/site/SiteShell";
+
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -14,6 +21,11 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: "The Signal Edition",
   referrer: "strict-origin-when-cross-origin",
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} — ${site.descriptor}`,
+    description: site.description,
+  },
 };
 export const viewport: Viewport = {
   themeColor: "#F3EDE3",
@@ -44,7 +56,12 @@ export default function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to main content
         </a>
-        <SiteShell>{children}</SiteShell>
+        <SiteShell>
+          <JsonLd data={[personJsonLd, professionalServiceJsonLd]} />
+          {children}
+        </SiteShell>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

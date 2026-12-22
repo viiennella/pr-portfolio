@@ -1,6 +1,7 @@
 import { TransitionLink } from "@/components/site/TransitionLink";
 import { site, navigation } from "@/lib/site";
 import { LocalClock } from "@/components/site/LocalClock";
+import { CurrentYear } from "@/components/site/CurrentYear";
 export function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -36,7 +37,7 @@ export function SiteFooter() {
           </div>
         </div>
         <p className="site-footer__legal">
-          © {new Date().getFullYear()} {site.name}. Independent by design.
+          © {<CurrentYear />} {site.name}. Independent by design.
         </p>
       </div>
     </footer>

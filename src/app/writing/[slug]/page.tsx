@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticlePage } from "@/components/writing/ArticlePage";
 import { getPost, getVisiblePosts } from "@/lib/content";
+import { site } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
 type PageProps = { params: Promise<{ slug: string }> };
 export function generateStaticParams() {
   return getVisiblePosts().map((post) => ({ slug: post.slug }));
@@ -39,5 +41,22 @@ export default async function WritingArticleRoute({ params }: PageProps) {
     visiblePosts.length > 1
       ? visiblePosts[(index + 1) % visiblePosts.length]
       : undefined;
-  return <ArticlePage article={article} nextArticle={nextArticle} />;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.standfirst,
+    image: [`${site.url}${article.coverImage}`],
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt ?? article.publishedAt,
+    author: { "@type": "Person", name: site.name, url: site.url },
+    publisher: { "@type": "Person", name: site.name },
+    mainEntityOfPage: `${site.url}/writing/${article.slug}`,
+  };
+  return (
+    <>
+      <JsonLd data={structuredData} />
+      <ArticlePage article={article} nextArticle={nextArticle} />
+    </>
+  );
 }

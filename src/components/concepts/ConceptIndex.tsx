@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent } from "react";
+import type { PointerEvent } from "react";
 import type { Concept } from "@/types/content";
 import { TransitionLink } from "@/components/site/TransitionLink";
 const filters = [
@@ -13,10 +13,7 @@ const filters = [
   "Reputation & issues",
   "Design & heritage",
 ];
-type PreviewStyle = CSSProperties & {
-  "--preview-x"?: string;
-  "--preview-y"?: string;
-};
+
 export function ConceptIndex({ concepts }: { concepts: Concept[] }) {
   const [activeFilter, setActiveFilter] = useState("All");
   const [activeSlug, setActiveSlug] = useState(concepts[0]?.slug ?? "");

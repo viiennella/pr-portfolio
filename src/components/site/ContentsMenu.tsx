@@ -93,36 +93,42 @@ export function ContentsMenu() {
     };
     // closeMenu is stable within this render; effects are re-bound when it changes.
   }, [contextSafe, pauseScroll]);
-  const closeMenu = contextSafe(() => {
-    const dialog = dialogRef.current;
-    const panel = panelRef.current;
-    if (!dialog?.open) return;
-    const finish = () => {
-      dialog.close();
-      window.dispatchEvent(new Event("signal:menu-close"));
-      if (document.documentElement.dataset.routeTransition !== "true") {
-        resumeScroll();
-        window.dispatchEvent(
-          new CustomEvent("signal:scroll-lock", { detail: { locked: false } }),
-        );
+  function closeMenu() {
+    contextSafe(() => {
+      const dialog = dialogRef.current;
+      const panel = panelRef.current;
+      if (!dialog?.open) return;
+      const finish = () => {
+        dialog.close();
+        window.dispatchEvent(new Event("signal:menu-close"));
+        if (document.documentElement.dataset.routeTransition !== "true") {
+          resumeScroll();
+          window.dispatchEvent(
+            new CustomEvent("signal:scroll-lock", {
+              detail: { locked: false },
+            }),
+          );
+        }
+        triggerRef.current?.focus();
+      };
+      if (
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        !panel
+      ) {
+        finish();
+        return;
       }
-      triggerRef.current?.focus();
-    };
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !panel
-    ) {
-      finish();
-      return;
-    }
-    gsap.to(panel, {
-      clipPath: "inset(0 0 100% 0)",
-      duration: 0.48,
-      ease: "power3.inOut",
-      onComplete: finish,
-    });
+      gsap.to(panel, {
+        clipPath: "inset(0 0 100% 0)",
+        duration: 0.48,
+        ease: "power3.inOut",
+        onComplete: finish,
+      });
+    })();
+  }
+  useEffect(() => {
+    closeMenuRef.current = closeMenu;
   });
-  closeMenuRef.current = closeMenu;
   const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     event.preventDefault();
     closeMenu();
