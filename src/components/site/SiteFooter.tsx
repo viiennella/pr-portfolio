@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/data/site";
 import { ColomboClock } from "@/components/site/ColomboClock";
+import { CurrentYear } from "@/components/site/CurrentYear";
 
 export function SiteFooter() {
   return (
@@ -16,7 +17,7 @@ export function SiteFooter() {
         <Link className="back-to-top" href="#top">Back to top ↑</Link>
       </div>
       <div className="site-footer__bottom">
-        <span>© {new Date().getFullYear()} {siteConfig.identity.fullName}</span>
+        <span>© <CurrentYear /> {siteConfig.identity.fullName}</span>
         <span>Colombo, Sri Lanka · Working islandwide and remotely</span>
         <nav aria-label="Footer navigation">
           <Link href="/work">Work</Link>
