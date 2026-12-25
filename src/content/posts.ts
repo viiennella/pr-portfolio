@@ -1,6 +1,6 @@
 import type { Article } from "@/types/content";
 
-export const posts = [
+export const posts: Article[] = [
   {
     slug: "attention-is-not-the-same-as-reputation",
     title: "Attention Is Not the Same as Reputation",
@@ -191,4 +191,4 @@ export const posts = [
     ],
     author: "[YOUR NAME]",
   },
-] satisfies Article[];
+];
