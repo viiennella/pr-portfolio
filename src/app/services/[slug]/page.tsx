@@ -42,7 +42,7 @@ export default async function ServiceDetailPage({ params }: Props) {
       <JsonLd data={schema} />
       <header className="service-detail-hero section-wrap">
         <p className="eyebrow">Practice note / {service.searchIntent}</p>
-        <h1>{service.title.replace(" & ", " <&> ")}</h1>
+        <h1>{service.title}</h1>
         <p className="service-detail-hero__deck">{service.description}</p>
         <p className="folio">COLOMBO / KANDY / GALLE / ISLANDWIDE + REMOTE</p>
       </header>

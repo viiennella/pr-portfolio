@@ -54,7 +54,7 @@
 .case-study-results article span, .case-study-results article small { display: block; color: #70665D; font-size: .65rem; }
 .case-study-results article strong { display: block; margin: 14px 0; font: 450 2.2rem var(--font-newsreader), serif; }
 .case-study-evidence, .case-study-contribution { color: #786D63 !important; font-size: .9rem !important; }
-.case-study-margin { position: sticky; top: calc(var(--header-height) + 32px); align-self: start; }
+.case-study-reading__margin { position: sticky; top: calc(var(--header-height) + 32px); align-self: start; }
 .record-switcher { padding: 20px; border: 1px solid rgba(42,34,30,.2); }
 .record-switcher__bar { display: flex; flex-direction: column; align-items: start; gap: 16px; }
 .record-switcher .folio { color: #786D63; }

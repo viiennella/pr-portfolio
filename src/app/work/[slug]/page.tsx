@@ -42,7 +42,7 @@ export default async function WorkDetailPage({ params }: Props) {
     description: study.deck,
     author: { "@type": "Person", name: "Tevin Windsor" },
     genre: "Public relations strategy case study",
-    url: `/work/${study.slug}`,
+    url: new URL(`/work/${study.slug}`, process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").toString(),
   };
 
   return (

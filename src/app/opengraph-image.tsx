@@ -19,7 +19,7 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20 }}>
           <span>PUBLIC RELATIONS / STRATEGY / REPUTATION</span>
-          <span>TEVINWINDSOR.COM</span>
+          <span>STRATEGIC COMMUNICATIONS</span>
         </div>
       </div>
     ),
