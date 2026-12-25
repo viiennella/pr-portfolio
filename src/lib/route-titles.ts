@@ -1,13 +1,13 @@
 const titles: Record<string, string> = {
-  "/": "The Front Page",
-  "/concepts": "The Dossiers",
-  "/writing": "The Journal",
+  "/": "Cover",
+  "/concepts": "Studies",
+  "/writing": "Reading Room",
   "/record": "The Record",
-  "/contact": "The Invitation",
+  "/contact": "Correspondence",
 };
 export function getRouteTitle(pathname: string) {
   if (titles[pathname]) return titles[pathname];
-  if (pathname.startsWith("/concepts/")) return "Case File";
+  if (pathname.startsWith("/concepts/")) return "Studies";
   if (pathname.startsWith("/writing/")) return "Reading Room";
-  return "The Signal Edition";
+  return "Tevin Windsor";
 }

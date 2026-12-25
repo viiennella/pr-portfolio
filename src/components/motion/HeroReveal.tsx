@@ -2,7 +2,13 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+
+
+
 gsap.registerPlugin(useGSAP);
+
+
+
 export function HeroReveal({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const { contextSafe } = useGSAP({ scope: root });
@@ -22,7 +28,7 @@ export function HeroReveal({ children }: { children: ReactNode }) {
           {
             yPercent: 0,
             autoAlpha: 1,
-            duration: 0.82,
+            duration: 1.15,
             ease: "expo.out",
             stagger: 0.08,
           },
@@ -31,12 +37,13 @@ export function HeroReveal({ children }: { children: ReactNode }) {
       if (image) {
         timeline.fromTo(
           image,
-          { clipPath: "inset(9% 8% 9% 8%)", scale: 1.035 },
+          { clipPath: "inset(100% 0% 0% 0%)", scale: 1.14, scrollTrigger: "parallax" },
           {
             clipPath: "inset(0% 0% 0% 0%)",
             scale: 1,
-            duration: 1.05,
-            ease: "power4.out",
+            duration: 1.28,
+            ease: "expo.inOut",
+            yPercent: 7,
           },
           "-=0.58",
         );

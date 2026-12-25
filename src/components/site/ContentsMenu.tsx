@@ -15,22 +15,22 @@ import { TransitionLink } from "@/components/site/TransitionLink";
 gsap.registerPlugin(useGSAP);
 const previews = [
   {
-    title: "The front page",
+    title: "Cover",
     note: "Position / point of view / invitation",
     mark: "01",
   },
-  { title: "The dossiers", note: "Strategy made visible", mark: "02" },
+  { title: "Selected Studies", note: "Strategy made visible", mark: "02" },
   {
-    title: "The journal",
+    title: "Reading Room",
     note: "Notes on influence and attention",
     mark: "03",
   },
   {
-    title: "The record",
+    title: "The Record",
     note: "A verifiable professional chronology",
     mark: "04",
   },
-  { title: "The invitation", note: "Start a useful conversation", mark: "05" },
+  { title: "Correspondence", note: "Start a useful conversation", mark: "05" },
 ];
 const focusableSelector =
   "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])";
@@ -39,7 +39,7 @@ export function ContentsMenu() {
   const panelRef = useRef<HTMLDivElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const closeMenuRef = useRef<() => void>(() => {});
+  const closeMenuRef = useRef<() => void>(() => { });
   const [active, setActive] = useState(0);
   const { pauseScroll, resumeScroll } = useMotion();
   const { contextSafe } = useGSAP({ scope: panelRef });
@@ -187,9 +187,9 @@ export function ContentsMenu() {
                 <span className="contents-menu__number">{item.number}</span>
                 <span>{item.label}</span>
                 <span className="contents-menu__arrow" aria-hidden="true">
-                  {" "}
+                  {"↗"}
                 </span>
-                ↗
+
               </TransitionLink>
             ))}
           </nav>
@@ -201,7 +201,7 @@ export function ContentsMenu() {
             <span className="contents-menu__preview-index">
               {previews[active].mark} / FIELD NOTE
             </span>
-            <p className="display-blackletter">{previews[active].title}</p>
+            <p className="font-display italic">{previews[active].title}</p>
             <span>{previews[active].note}</span>
           </aside>
         </div>

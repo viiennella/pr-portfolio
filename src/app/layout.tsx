@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { blackletter, dmSans, newsreader } from "@/lib/fonts";
+import { blackletter, dmSans, newsreader, bodoni } from "@/lib/fonts";
 import { site } from "@/lib/site";
 import "./globals.css";
-import "./editorial.css";
 
 import { JsonLd } from "@/components/seo/JsonLd";
 import { personJsonLd, professionalServiceJsonLd } from "@/lib/structured-data";
@@ -11,6 +10,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { InlineScript } from "@/components/inline-script";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
 };
 export const viewport: Viewport = {
-  themeColor: "#F3EDE3",
+  themeColor: "#f4f0e9",
   colorScheme: "light",
 };
 const preloaderBootstrap = `
@@ -47,11 +47,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${blackletter.variable} ${newsreader.variable} ${dmSans.variable}`}
+      className={`${bodoni.variable} ${blackletter.variable} ${newsreader.variable} ${dmSans.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: preloaderBootstrap }} />
+        <InlineScript html={preloaderBootstrap} />
       </head>
       <body className="paper-grain">
         <a className="skip-link" href="#main-content">

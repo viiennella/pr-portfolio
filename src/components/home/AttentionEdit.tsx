@@ -59,7 +59,7 @@ export function AttentionEdit() {
               trigger: section,
               pin: frame,
               start: "top top",
-              end: "+=230%",
+              once: true,
               scrub: 0.8,
               pinSpacing: true,
               anticipatePin: 1,

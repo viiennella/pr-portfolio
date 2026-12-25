@@ -4,44 +4,7 @@ import { AttentionEdit } from "@/components/home/AttentionEdit";
 import { TransitionLink } from "@/components/site/TransitionLink";
 import { getVisibleConcepts, getVisiblePosts } from "@/lib/content";
 import { site } from "@/lib/site";
-const services = [
-  {
-    number: "01",
-    title: "Media relations",
-    line: "Make the story useful to the room.",
-    copy: "I develop the editorial angle, prepare the evidence and build thoughtful relationships with journalists and editors.",
-  },
-  {
-    number: "02",
-    title: "Thought leadership",
-    line: "Put a sharper idea into circulation.",
-    copy: "I help leaders turn experience into a clear argument and give it a public life through writing, interviews and speaking.",
-  },
-  {
-    number: "03",
-    title: "Reputation and issues",
-    line: "Prepare before the room gets difficult.",
-    copy: "I help teams anticipate hard questions and prepare communication that is timely, factual and accountable.",
-  },
-  {
-    number: "04",
-    title: "Launch strategy",
-    line: "Give the announcement a reason to travel.",
-    copy: "I shape the narrative, evidence, media context and next chapter around a launch.",
-  },
-  {
-    number: "05",
-    title: "Executive visibility",
-    line: "Make expertise easier to recognise.",
-    copy: "I develop executive positioning around a genuine point of view and a consistent contribution to public conversation.",
-  },
-  {
-    number: "06",
-    title: "Cultural partnerships",
-    line: "Find the meeting point, not the logo swap.",
-    copy: "I look for partnerships where every participant has a meaningful role in the cultural conversation.",
-  },
-];
+
 
 export default function HomePage() {
   const concepts = getVisibleConcepts();
@@ -52,6 +15,7 @@ export default function HomePage() {
     <HeroReveal>
       <div className="home-page">
         <section
+          id="section-cover"
           className="home-hero site-container"
           aria-labelledby="home-title"
         >
@@ -101,71 +65,44 @@ export default function HomePage() {
           </div>
         </section>
         <section
-          className="home-manifesto section-pad"
-          aria-labelledby="manifesto-title"
+          id="section-pov"
+          className="section-band pov-band"
+          aria-labelledby="pov-title"
         >
-          <div className="site-container home-manifesto__grid">
-            <p className="eyebrow">01 / Point of view</p>
-            <div>
-              <h2
-                id="manifesto-title"
-                className="home-manifesto__title display-editorial"
-              >
+          <div className="site-container pov-grid">
+            <p className="eyebrow" data-scroll-reveal>
+              02 / Point of View
+            </p>
+
+            <div data-scroll-reveal>
+              <h2 id="pov-title" className="pov-title">
                 Attention is easy to ask for. <em>Harder to deserve.</em>
               </h2>
-              <p className="home-manifesto__copy editorial-serif">
-                Public attention is shaped by access, repetition, credibility
-                and timing. A strong idea can disappear behind the wrong
-                framing. A loud announcement can travel without leaving much
-                behind. I work on the choices that make a story relevant to the
-                people who need to understand it: the argument, the evidence,
-                the people who can give it context and the moment it should
-                enter the conversation.
+              <p className="pov-copy">
+                Good publicity rarely starts with shouting louder. It starts
+                with reading closely, understanding what matters to an editor
+                or audience, and shaping an honest narrative around the work.
+                As I look for my first role or internship in Colombo, I am
+                building a body of writing and self-initiated studies that
+                show how I think before I pitch.
               </p>
+              <div className="pov-note">
+                <span>Fashion &amp; Couture</span>
+                <span>·</span>
+                <span>Architecture &amp; Design</span>
+                <span>·</span>
+                <span>Culture &amp; Editorial Press</span>
+              </div>
             </div>
           </div>
         </section>
-        <p className="folio">THE EDITORIAL POSITION / 01—03</p>
-        <AttentionEdit />
-        <section
-          className="services-section section-pad"
-          aria-labelledby="services-title"
-        >
-          <div className="site-container">
-            <div className="section-heading">
-              <p className="eyebrow">03 / Areas of practice</p>
-              <h2 id="services-title" className="display-editorial">
-                Different briefs. <em>One standard.</em>
-              </h2>
-              <p className="section-heading__deck editorial-serif">
-                Different briefs need different instruments. The common thread
-                is judgement: what to say, who needs to hear it, what makes it
-                credible and what should happen next.
-              </p>
-            </div>
-            <div className="service-list">
-              {services.map((service) => (
-                <article className="service-row" key={service.number}>
-                  <span className="service-row__number folio">
-                    {service.number}
-                  </span>
-                  <h3>{service.title}</h3>
-                  <div>
-                    <p className="service-row__line editorial-serif">
-                      {service.line}
-                    </p>
-                    <p className="service-row__copy">{service.copy}</p>
-                  </div>
-                  <span className="service-row__mark" aria-hidden="true">
-                    {" "}
-                  </span>
-                  ↗
-                </article>
-              ))}
-            </div>
-          </div>
+        <section id="section-method">
+
+          <AttentionEdit />
         </section>
+
         <section
+          id="section-studies"
           className="home-concepts section-pad"
           aria-labelledby="home-concepts-title"
         >
@@ -216,45 +153,15 @@ export default function HomePage() {
               ))}
             </div>
             <TransitionLink href="/concepts" className="text-link">
-              Open all dossiers <span aria-hidden="true"> </span>
+              Open all dossiers <span aria-hidden="true"> ↗ </span>
             </TransitionLink>
-            ↗
+
           </div>
         </section>
-        <section
-          className="proof-section section-pad"
-          aria-labelledby="proof-title"
-        >
-          <div className="site-container proof-section__grid">
-            <div>
-              <p className="eyebrow">05 / Evidence standard</p>
-              <h2 id="proof-title" className="display-editorial">
-                A busy campaign is not <em>the same as a result.</em>
-              </h2>
-            </div>
-            <div className="proof-section__copy editorial-serif">
-              <p>
-                I do not confuse activity with impact. A release sent is an
-                output. A message understood is an outtake. A decision,
-                relationship or behaviour changed may be an outcome. The
-                distinction matters.
-              </p>
-              <p>
-                When I show results, I want the source, timeframe and
-                attribution method beside them. When the work is a proposal or
-                self-initiated study, I label it that way. Good communication
-                should not need borrowed proof.
-              </p>
-              <div className="proof-principles">
-                <span>01 / Outputs</span>
-                <span>02 / Outtakes</span>
-                <span>03 / Outcomes</span>
-              </div>
-            </div>
-          </div>
-        </section>
+
         {featuredPost ? (
           <section
+            id="section-writing"
             className="home-writing section-pad"
             aria-labelledby="home-writing-title"
           >
@@ -296,6 +203,7 @@ export default function HomePage() {
           </section>
         ) : null}
         <section
+          id="section-contact"
           className="home-invitation section-pad"
           aria-labelledby="home-invitation-title"
         >

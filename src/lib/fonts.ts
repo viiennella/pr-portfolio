@@ -1,4 +1,14 @@
 import localFont from "next/font/local";
+import { Bodoni_Moda } from "next/font/google";
+
+export const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+  fallback: ["Didot", "Georgia", "serif"],
+});
 
 export const blackletter = localFont({
   src: "../app/fonts/UnifrakturCook-Bold.ttf",

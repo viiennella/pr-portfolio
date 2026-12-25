@@ -5,6 +5,7 @@ import { Preloader } from "@/components/motion/Preloader";
 import { ContentsMenu } from "@/components/site/ContentsMenu";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { EditorialDock } from "./EditorialDock";
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <MotionProvider>
@@ -17,6 +18,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             {children}
           </main>
           <SiteFooter />
+          <EditorialDock />
         </div>
       </RouteTransitionProvider>
     </MotionProvider>
