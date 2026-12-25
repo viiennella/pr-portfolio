@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/data/site";
+import { ColomboClock } from "@/components/site/ColomboClock";
 
 export function SiteFooter() {
   return (
@@ -7,6 +8,7 @@ export function SiteFooter() {
       <div className="site-footer__top">
         <div>
           <p className="eyebrow">The correspondence desk</p>
+          <p className="site-footer__local-time">Colombo local time / <ColomboClock /></p>
           <a className="site-footer__email" href={`mailto:${siteConfig.contact.email}`}>
             {siteConfig.contact.email}
           </a>

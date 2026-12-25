@@ -6,10 +6,17 @@ export const metadata: Metadata = {
   title: "About Tevin Windsor",
   description: "About Tevin Windsor, independent PR consultant and strategic communications practitioner based in Sri Lanka.",
   alternates: { canonical: "/about" },
-  openGraph: { locale: "en_LK", siteName: "Tevin Windsor", title: "About Tevin Windsor", description: "About Tevin Windsor, independent PR consultant and strategic communications practitioner based in Sri Lanka.", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Tevin Windsor / About" }] },
+  openGraph: {
+    locale: "en_LK",
+    siteName: "Tevin Windsor",
+    title: "About Tevin Windsor",
+    description: "About Tevin Windsor, independent PR consultant and strategic communications practitioner based in Sri Lanka.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Tevin Windsor / About" }],
+  },
 };
 
 export default function AboutPage() {
+  const profile = siteConfig.profile;
   return (
     <main id="main-content" className="about-page">
       <header className="archive-heading section-wrap">
@@ -18,9 +25,16 @@ export default function AboutPage() {
         <p>Independent public relations consultancy based in {siteConfig.location.city}, {siteConfig.location.country}.</p>
       </header>
       <section className="about-statement section-wrap">
-        <p className="eyebrow">A working biography</p>
-        <h2>[ADD APPROVED BIOGRAPHY]</h2>
-        <p>This section is intentionally a placeholder until the professional biography, experience and credentials have been confirmed. No employment history, qualification or client relationship is implied here.</p>
+        <div>
+          <p className="eyebrow">A working biography</p>
+          <h2>{profile.shortBio ?? "Biography awaiting approval."}</h2>
+          <p>{profile.biography ?? "Add the approved professional biography to profile.biography in src/data/site.ts before launch."}</p>
+        </div>
+        {siteConfig.media.profilePortrait ? (
+          <figure className="about-portrait">
+            <img src={siteConfig.media.profilePortrait} alt="Portrait of Tevin Windsor" />
+          </figure>
+        ) : null}
       </section>
       <section className="about-method section-wrap">
         <div><p className="eyebrow">The method</p><h2>Find the truth. Find the public. Find the moment.</h2></div>
@@ -30,6 +44,22 @@ export default function AboutPage() {
           <li><span>03</span><p>Respect the people whose attention is being asked for.</p></li>
           <li><span>04</span><p>Protect discretion without confusing it with concealment.</p></li>
         </ol>
+      </section>
+      <section className="about-chronology section-wrap">
+        <p className="eyebrow">Experience / education / independent work</p>
+        <h2>A public record, with nothing borrowed.</h2>
+        {profile.professionalTimeline.length ? (
+          <ol>
+            {profile.professionalTimeline.map((item) => (
+              <li key={`${item.period}-${item.organisation}`}>
+                <span className="folio">{item.period}</span>
+                <div><h3>{item.role}</h3><p>{item.organisation}</p><p>{item.description}</p></div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="folio">Verified chronology pending. Add approved entries to profile.professionalTimeline in src/data/site.ts.</p>
+        )}
       </section>
       <section className="about-contact section-wrap">
         <p className="eyebrow">Continue the conversation</p>

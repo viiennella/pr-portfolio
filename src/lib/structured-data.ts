@@ -1,5 +1,9 @@
 import { siteConfig } from "@/data/site";
 
+const profileImage = siteConfig.media.profilePortrait
+  ? new URL(siteConfig.media.profilePortrait, siteConfig.domain).toString()
+  : null;
+
 const sameAs = Object.values(siteConfig.socialProfiles).filter(
   (value): value is string => typeof value === "string" && value.startsWith("https://"),
 );
@@ -18,6 +22,7 @@ export const personJsonLd = {
     addressCountry: siteConfig.location.countryCode,
   },
   sameAs,
+  ...(profileImage ? { image: profileImage } : {}),
   knowsAbout: [
     "Public relations",
     "Strategic communications",
@@ -43,6 +48,7 @@ export const professionalServiceJsonLd = {
     addressCountry: siteConfig.location.countryCode,
   },
   serviceType: siteConfig.services.map((service) => service.title),
+  ...(profileImage ? { image: profileImage } : {}),
   sameAs,
 };
 

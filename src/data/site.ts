@@ -11,6 +11,14 @@ export const siteConfig = {
     studioName: "The Signal Edition",
     descriptor: "Independent PR consultant",
   },
+  profile: {
+    shortBio: null as string | null,
+    biography: null as string | null,
+    professionalTimeline: [] as Array<{ period: string; organisation: string; role: string; description: string }>,
+  },
+  media: {
+    profilePortrait: null as string | null,
+  },
   domain: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   location: {
     city: "Colombo",
@@ -29,6 +37,7 @@ export const siteConfig = {
     email: "Viiennella@gmail.com",
     phone: null as string | null,
     whatsapp: null as string | null,
+    availabilityNote: null as string | null,
   },
   socialProfiles: {
     linkedin: null as string | null,
