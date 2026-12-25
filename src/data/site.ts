@@ -15,6 +15,7 @@ export const siteConfig = {
     shortBio: null as string | null,
     biography: null as string | null,
     professionalTimeline: [] as Array<{ period: string; organisation: string; role: string; description: string }>,
+    pressKitUrl: null as string | null,
   },
   media: {
     profilePortrait: null as string | null,

@@ -62,6 +62,17 @@ export default function AboutPage() {
           <p className="folio">Verified chronology pending. Add approved entries to profile.professionalTimeline in src/data/site.ts.</p>
         )}
       </section>
+      <section className="about-materials section-wrap" aria-label="Press materials">
+        <div>
+          <p className="eyebrow">Press / biography</p>
+          <h2>A concise document for introductions.</h2>
+        </div>
+        {profile.pressKitUrl ? (
+          <Link className="text-link" href={profile.pressKitUrl} download>Download press kit / bio ↗</Link>
+        ) : (
+          <p className="folio">Press kit / biography download will appear here once an approved document is added to profile.pressKitUrl in src/data/site.ts.</p>
+        )}
+      </section>
       <section className="about-contact section-wrap">
         <p className="eyebrow">Continue the conversation</p>
         <h2>Have a question worth working through?</h2>
