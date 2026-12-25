@@ -160,3 +160,17 @@ button, input, textarea, select { font: inherit; }
   .home-page > .intro-section, .home-page > .work-preview, .home-page > .practice-section,
   .home-page > .point-of-view, .home-page > .home-contact { align-content: center; }
 }
+
+/* Minimum interaction targets and compact mobile navigation */
+.site-nav a:not(.site-nav__contact) { display:inline-flex; align-items:center; min-height:44px; }
+.site-nav__contact { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; }
+.site-nav__contact-short { display:none; }
+.site-footer__bottom nav a { display:inline-flex; align-items:center; min-height:44px; }
+.text-link { display:inline-flex; align-items:center; min-height:44px; }
+.archive-filters button { min-height:44px; }
+.home-section-rail__links a { min-width:44px; min-height:44px; justify-content:center; }
+@media (max-width:640px) {
+  .site-nav a:nth-child(2), .site-nav a:nth-child(3), .site-nav a:nth-child(4) { display:none; }
+  .site-nav__contact-full { display:none; }
+  .site-nav__contact-short { display:inline; }
+}

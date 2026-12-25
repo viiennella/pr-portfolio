@@ -202,3 +202,10 @@
 .service-detail-cta .eyebrow { color:#E58A7E; }
 .service-detail-cta h2 { max-width:950px; }
 @media(max-width:760px){.service-detail-introduction{grid-template-columns:1fr;gap:20px}}
+
+.not-found-page { min-height:calc(100svh - var(--header-height)); display:flex; flex-direction:column; justify-content:center; }
+.not-found-page h1 { max-width:900px; margin:24px 0; font:500 clamp(3.5rem,8vw,7rem)/.95 var(--font-fraunces),serif; letter-spacing:-.05em; }
+.not-found-page h1 em { color:var(--red); }
+.not-found-page > p:not(.eyebrow) { max-width:58ch; color:var(--ink-muted); font:1.2rem/1.5 var(--font-newsreader),serif; }
+.not-found-page nav { display:flex; flex-wrap:wrap; gap:14px 28px; margin-top:28px; }
+.not-found-page nav a { display:inline-flex; align-items:center; min-height:44px; border-bottom:1px solid var(--rule); font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; }

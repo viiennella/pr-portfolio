@@ -8,11 +8,15 @@ const filters = ["All", "PR", "Launches", "Crisis", "Social Media"] as const;
 type Filter = (typeof filters)[number];
 
 function matches(study: CaseStudy, filter: Filter) {
-  if (filter === "All" || filter === "PR") return true;
+  if (filter === "All") return true;
   const text = [study.sector, ...study.services].join(" ").toLowerCase();
-  if (filter === "Launches") return text.includes("launch");
-  if (filter === "Crisis") return text.includes("reputation") || text.includes("issues");
-  return text.includes("social media");
+  const isLaunch = text.includes("launch");
+  const isCrisis = text.includes("reputation") || text.includes("issues");
+  const isSocial = text.includes("social media");
+  if (filter === "PR") return !isLaunch && !isCrisis && !isSocial;
+  if (filter === "Launches") return isLaunch;
+  if (filter === "Crisis") return isCrisis;
+  return isSocial;
 }
 
 export function WorkArchive({ studies }: { studies: CaseStudy[] }) {
@@ -48,7 +52,7 @@ export function WorkArchive({ studies }: { studies: CaseStudy[] }) {
           </article>
         ))}
       </div>
-      {visible.length === 0 && <p className="archive-empty">There are no published examples in this category yet. New work will appear here when it is ready to share.</p>}
+      {visible.length === 0 && <p className="archive-empty">There are no studies in this category yet. New work will appear here when it is ready to share.</p>}
     </section>
   );
 }

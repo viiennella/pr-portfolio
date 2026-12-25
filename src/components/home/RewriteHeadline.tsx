@@ -55,7 +55,18 @@ export function RewriteHeadline({
       onEnter: () => tween.play(),
     });
 
+    let disposed = false;
+    void document.fonts.ready.then(() => {
+      if (!disposed) ScrollTrigger.refresh();
+    });
+    const resizeObserver = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => ScrollTrigger.refresh())
+      : null;
+    resizeObserver?.observe(element);
+
     return () => {
+      disposed = true;
+      resizeObserver?.disconnect();
       trigger.kill();
       tween.kill();
     };

@@ -20,7 +20,7 @@ export function SiteHeader() {
           {links.map((link) => (
             <Link href={link.href} key={link.href}>{link.label}</Link>
           ))}
-          <Link className="site-nav__contact" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link>
+          <Link className="site-nav__contact" href="/contact"><span className="site-nav__contact-full">Start a conversation</span><span className="site-nav__contact-short">Contact</span><span aria-hidden="true">↗</span></Link>
         </nav>
       </div>
     </header>
