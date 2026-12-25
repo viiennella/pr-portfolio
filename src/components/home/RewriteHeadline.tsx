@@ -11,6 +11,7 @@ type Props = {
   original: string;
   rewritten: string;
   level?: "h1" | "h2";
+  headingId?: string;
   className?: string;
   label?: string;
 };
@@ -19,6 +20,7 @@ export function RewriteHeadline({
   original,
   rewritten,
   level = "h2",
+  headingId,
   className = "",
   label = "The rewrite",
 }: Props) {
@@ -72,10 +74,12 @@ export function RewriteHeadline({
             stroke="currentColor"
             strokeWidth="8"
             strokeLinecap="round"
+            strokeDasharray="1000"
+            strokeDashoffset="1000"
           />
         </svg>
       </div>
-      <Heading className="rewrite-headline__rewritten">{rewritten}</Heading>
+      <Heading id={headingId} className="rewrite-headline__rewritten">{rewritten}</Heading>
     </div>
   );
 }

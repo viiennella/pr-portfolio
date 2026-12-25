@@ -18,7 +18,14 @@ export default function HomePage() {
         <div className="home-hero__grid">
           <div className="home-hero__copy">
             <p className="eyebrow">Strategy / Reputation / Influence</p>
-            <h1 id="home-title">Make the story <em>matter.</em></h1>
+            <RewriteHeadline
+              level="h1"
+              headingId="home-title"
+              label="The Rewrite / an editorial principle"
+              original="A message is published."
+              rewritten="A story gives people a reason to care."
+              className="rewrite-headline--hero"
+            />
             <p className="home-hero__standfirst">
               I help organisations decide what needs to be said, who needs to hear it,
               and how to earn attention that lasts beyond the announcement.
@@ -30,14 +37,11 @@ export default function HomePage() {
           </div>
           <aside className="home-hero__editorial" aria-label="Editorial principle">
             <span className="folio">A WORKING PRINCIPLE / 001</span>
-            <RewriteHeadline
-              level="h2"
-              label="An editorial demonstration · not client work"
-              original="A message is published."
-              rewritten="A story gives people a reason to care."
-              className="rewrite-headline--hero"
-            />
-            <p className="home-hero__note">The work begins before the first word goes out.</p>
+            <p className="home-hero__note">
+              The work begins before the first word goes out. Context, timing,
+              evidence and relationships shape what a story can credibly become.
+            </p>
+            <span className="folio">STRATEGY / MEDIA RELATIONS / REPUTATION</span>
           </aside>
         </div>
         <div className="home-hero__foot">
