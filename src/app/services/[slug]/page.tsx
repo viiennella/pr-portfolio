@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Tevin Windsor",
       title: `${service.title} | Tevin Windsor`,
       description: service.description,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${service.title} / Tevin Windsor` }],
     },
   };
 }
