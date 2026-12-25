@@ -17,6 +17,10 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: "Tevin Windsor | PR Consultancy",
+  verification: {
+    ...(siteConfig.searchVerification.google ? { google: siteConfig.searchVerification.google } : {}),
+    ...(siteConfig.searchVerification.bing ? { other: { "msvalidate.01": siteConfig.searchVerification.bing } } : {}),
+  },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

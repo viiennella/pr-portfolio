@@ -39,6 +39,10 @@ export const siteConfig = {
   },
   description:
     "Independent public relations consultancy and strategic communications in Sri Lanka. Strategy, media relations, reputation, launches and social media management.",
+  searchVerification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION ?? null,
+    bing: process.env.BING_SITE_VERIFICATION ?? null,
+  },
   services: [
     {
       slug: "pr-consultancy-sri-lanka",
