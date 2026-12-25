@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPost, getVisiblePosts } from "@/lib/content";
+import { getPost } from "@/lib/content";
+import { posts } from "@/content/posts";
 import { ArticleBody } from "@/components/writing/ArticleBody";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { siteConfig } from "@/data/site";
@@ -8,7 +9,12 @@ import { siteConfig } from "@/data/site";
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return getVisiblePosts().filter((post) => post.status === "published").map((post) => ({ slug: post.slug }));
+  // Cache Components requires at least one build-time parameter. Use an
+  // existing article record as a validation seed; getPost() still returns
+  // only published articles in production, so sample drafts resolve to 404.
+  return posts
+    .filter((post) => Boolean(post.content?.length))
+    .map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
