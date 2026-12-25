@@ -1,9 +1,9 @@
 export const site = {
-  name: "[YOUR NAME]",
+  name: "Tevin Windsor",
   publication: "THE SIGNAL EDITION",
   descriptor: "Independent PR consultant",
-  location: "[CITY], Sri Lanka",
-  email: "[EMAIL]",
+  location: "Colombo, Sri Lanka",
+  email: "Viiennella@gmail.com",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description:
     "Independent public relations and strategic communications. I help organisations find the story, build the relationships and earn the attention that lasts.",

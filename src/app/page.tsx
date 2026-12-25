@@ -4,6 +4,7 @@ import { AttentionEdit } from "@/components/home/AttentionEdit";
 import { TransitionLink } from "@/components/site/TransitionLink";
 import { getVisibleConcepts, getVisiblePosts } from "@/lib/content";
 import { site } from "@/lib/site";
+import Hero from "@/components/hero/Hero";
 const services = [
   {
     number: "01",
@@ -51,7 +52,11 @@ export default function HomePage() {
   return (
     <HeroReveal>
       <div className="home-page">
+        <section>
+          <Hero />
+        </section>
         <section
+          id="home-hero"
           className="home-hero site-container"
           aria-labelledby="home-title"
         >
@@ -80,19 +85,9 @@ export default function HomePage() {
             </p>
           </div>
           <figure className="home-hero__portrait">
-            <div className="home-hero__image-frame" data-hero-image-frame>
-              <Image
-                src="/images/hero/portrait.avif"
-                alt="[YOUR NAME], independent public relations consultant, in an editorial portrait."
-                fill
-                priority
-                sizes="(max-width: 760px) 88vw, 42vw"
-                className="home-hero__image"
-                data-hero-image
-              />
-            </div>
+
             <figcaption className="caption">
-              01 / [YOUR NAME], [CITY] / Photograph: [PHOTOGRAPHER]
+              THE SIGNAL EDITION / PORTRAIT STUDY / 001
             </figcaption>
           </figure>
           <div className="home-hero__index folio" aria-hidden="true">
@@ -101,6 +96,7 @@ export default function HomePage() {
           </div>
         </section>
         <section
+          id="manifesto"
           className="home-manifesto section-pad"
           aria-labelledby="manifesto-title"
         >
@@ -128,6 +124,7 @@ export default function HomePage() {
         <p className="folio">THE EDITORIAL POSITION / 01—03</p>
         <AttentionEdit />
         <section
+          id="services"
           className="services-section section-pad"
           aria-labelledby="services-title"
         >
@@ -166,6 +163,7 @@ export default function HomePage() {
           </div>
         </section>
         <section
+          id="dossiers"
           className="home-concepts section-pad"
           aria-labelledby="home-concepts-title"
         >
@@ -222,6 +220,7 @@ export default function HomePage() {
           </div>
         </section>
         <section
+          id="evidence"
           className="proof-section section-pad"
           aria-labelledby="proof-title"
         >
@@ -255,6 +254,7 @@ export default function HomePage() {
         </section>
         {featuredPost ? (
           <section
+            id="journal"
             className="home-writing section-pad"
             aria-labelledby="home-writing-title"
           >
@@ -296,6 +296,7 @@ export default function HomePage() {
           </section>
         ) : null}
         <section
+          id="invitation"
           className="home-invitation section-pad"
           aria-labelledby="home-invitation-title"
         >

@@ -174,7 +174,7 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: space- between;
+  justify-content: space-between;
   padding-block: 26px 28px;
   position: relative;
 }
@@ -2402,5 +2402,115 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   HOME HERO / FILM LAYER
+   ========================================================= */
+
+.home-hero {
+  min-height: min(900px, calc(100svh - var(--header-height)));
+}
+
+.home-hero__copy {
+  max-width: 760px;
+}
+
+.home-hero__image-frame {
+  isolation: isolate;
+  background: #b8a99a;
+}
+
+.home-hero__image {
+  z-index: 0;
+  transform: scale(1.001);
+  transition: transform 1.4s var(--ease-editorial);
+}
+
+.home-hero__film {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.home-hero__film.is-playing {
+  opacity: 1;
+}
+
+.home-hero__image-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 18, 17, 0.04) 0%,
+    transparent 42%,
+    rgba(20, 18, 17, 0.18) 100%
+  );
+}
+
+.home-hero__visual-index {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  color: var(--paper);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+
+.home-hero__portrait {
+  min-width: 0;
+}
+
+.home-hero__portrait figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #75695f;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Let the visual breathe on narrow screens. */
+
+@media (max-width: 899px) {
+  .home-hero {
+    min-height: auto;
+  }
+
+  .home-hero__image-frame {
+    min-height: 440px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-hero__image-frame {
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+
+  .home-hero__portrait figcaption {
+    flex-wrap: wrap;
+  }
+}
+
+/* Reduced motion: keep the still image, remove transitions. */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__image,
+  .home-hero__film {
+    transition: none;
   }
 }
