@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${service.title} Sri Lanka`,
     description: service.description,
     alternates: { canonical: `/services/${service.slug}` },
-    openGraph: { title: `${service.title} | Tevin Windsor`, description: service.description },
+    openGraph: { locale: "en_LK", siteName: "Tevin Windsor", title: `${service.title} | Tevin Windsor`, description: service.description },
   };
 }
 

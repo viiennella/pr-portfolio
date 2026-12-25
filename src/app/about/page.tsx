@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "About Tevin Windsor",
   description: "About Tevin Windsor, independent PR consultant and strategic communications practitioner based in Sri Lanka.",
   alternates: { canonical: "/about" },
+  openGraph: { locale: "en_LK", siteName: "Tevin Windsor", title: "About Tevin Windsor", description: "About Tevin Windsor, independent PR consultant and strategic communications practitioner based in Sri Lanka." },
 };
 
 export default function AboutPage() {

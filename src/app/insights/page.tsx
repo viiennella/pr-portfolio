@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Insights on PR & Strategic Communications",
   description: "Editorial perspectives on public relations, reputation, media relations, influence and strategic communications in Sri Lanka.",
   alternates: { canonical: "/insights" },
+  openGraph: { locale: "en_LK", siteName: "Tevin Windsor", title: "Insights | Tevin Windsor", description: "Editorial perspectives on public relations, reputation, media relations, influence and strategic communications in Sri Lanka." },
 };
 
 export default function InsightsPage() {

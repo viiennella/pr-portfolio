@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "PR & Communications Services",
   description: "Public relations consultancy, media relations, crisis communications, social media management and strategic brand narrative in Sri Lanka.",
   alternates: { canonical: "/services" },
+  openGraph: { locale: "en_LK", siteName: "Tevin Windsor", title: "PR & Communications Services | Tevin Windsor", description: "Public relations consultancy, media relations, crisis communications, social media management and strategic brand narrative in Sri Lanka." },
 };
 
 export default function ServicesPage() {
