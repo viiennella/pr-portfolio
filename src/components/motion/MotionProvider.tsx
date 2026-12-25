@@ -13,27 +13,35 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 type MotionControls = {
   pauseScroll: () => void;
   resumeScroll: () => void;
   refreshScroll: () => void;
+  scrollToTarget: (target: HTMLElement | string | number, offset?: number) => void;
 };
+
 const MotionContext = createContext<MotionControls | null>(null);
+
 export function useMotion() {
   const value = useContext(MotionContext);
   if (!value) throw new Error("useMotion must be used inside MotionProvider");
   return value;
 }
+
 export function MotionProvider({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
   const pathname = usePathname();
   const pausedRef = useRef(false);
+
   const pauseScroll = useCallback(() => {
     pausedRef.current = true;
     lenisRef.current?.stop();
     document.documentElement.dataset.scrollLocked = "true";
   }, []);
+
   const resumeScroll = useCallback(() => {
     pausedRef.current = false;
     delete document.documentElement.dataset.scrollLocked;
@@ -41,15 +49,59 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       lenisRef.current?.start();
     }
   }, []);
+
   const refreshScroll = useCallback(() => {
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, []);
+
+  const scrollToTarget = useCallback(
+    (target: HTMLElement | string | number, offset = 0) => {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const lenis = lenisRef.current;
+
+      if (lenis && !reduced) {
+        lenis.scrollTo(target, {
+          offset,
+          duration: 1.15,
+          easing: (t) => 1 - Math.pow(1 - t, 4),
+          immediate: false,
+        });
+        return;
+      }
+
+      if (typeof target === "number") {
+        window.scrollTo({
+          top: Math.max(0, target + offset),
+          behavior: reduced ? "auto" : "smooth",
+        });
+        return;
+      }
+
+      const el =
+        typeof target === "string"
+          ? document.querySelector<HTMLElement>(target)
+          : target;
+      if (!el) return;
+
+      const top =
+        el.getBoundingClientRect().top + window.scrollY + offset;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: reduced ? "auto" : "smooth",
+      });
+    },
+    [],
+  );
+
   useEffect(() => {
     let disposed = false;
     const mediaQuery = window.matchMedia(
       "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
     );
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
     const destroyLenis = () => {
       const current = lenisRef.current;
       if (!current) return;
@@ -58,8 +110,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       current.destroy();
       lenisRef.current = null;
     };
+
     const onLenisScroll = () => ScrollTrigger.update();
     const tick = (time: number) => lenisRef.current?.raf(time * 1000);
+
     const createLenis = () => {
       if (
         disposed ||
@@ -88,6 +142,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         lenis.stop();
       }
     };
+
     const syncMode = () => {
       if (mediaQuery.matches && !reducedQuery.matches) {
         createLenis();
@@ -95,6 +150,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         destroyLenis();
       }
     };
+
     const onScrollLock = (event: Event) => {
       const custom = event as CustomEvent<{ locked: boolean }>;
       if (custom.detail?.locked) {
@@ -105,10 +161,12 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         lenisRef.current?.start();
       }
     };
+
     const onImageLoad = (event: Event) => {
       if (event.target instanceof HTMLImageElement) refreshScroll();
     };
     const onLayoutRefresh = () => refreshScroll();
+
     mediaQuery.addEventListener("change", syncMode);
     reducedQuery.addEventListener("change", syncMode);
     window.addEventListener(
@@ -120,6 +178,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     window.addEventListener("load", refreshScroll, { once: true });
     void document.fonts?.ready.then(refreshScroll);
     syncMode();
+
     return () => {
       disposed = true;
       mediaQuery.removeEventListener("change", syncMode);
@@ -134,14 +193,16 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       destroyLenis();
     };
   }, [refreshScroll]);
+
   useEffect(() => {
-    // App Router has committed the next route. Recalculate once, not per frame.
     refreshScroll();
   }, [pathname, refreshScroll]);
+
   const controls = useMemo(
-    () => ({ pauseScroll, resumeScroll, refreshScroll }),
-    [pauseScroll, resumeScroll, refreshScroll],
+    () => ({ pauseScroll, resumeScroll, refreshScroll, scrollToTarget }),
+    [pauseScroll, resumeScroll, refreshScroll, scrollToTarget],
   );
+
   return (
     <MotionContext.Provider value={controls}>{children}</MotionContext.Provider>
   );

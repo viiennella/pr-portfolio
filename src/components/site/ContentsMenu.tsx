@@ -111,6 +111,7 @@ export function ContentsMenu() {
           window.dispatchEvent(
             new CustomEvent("signal:scroll-lock", { detail: { locked: false } }),
           );
+          window.dispatchEvent(new Event("signal:menu-closed"));
         }
         if (!handoff) {
           triggerRef.current?.focus();
@@ -270,7 +271,12 @@ export function ContentsMenu() {
         if (plate) gsap.set(plate, { autoAlpha: 0, y: 20, scale: 1.04 });
 
         tlRef.current = gsap
-          .timeline({ onComplete: () => firstLinkRef.current?.focus() })
+          .timeline({
+            onComplete: () => {
+              gsap.set(panel, { clearProps: "clipPath" });
+              firstLinkRef.current?.focus({ preventScroll: true });
+            },
+          })
           .to(panel, {
             clipPath: "inset(0 0 0% 0)",
             duration: 0.56,
@@ -384,7 +390,7 @@ export function ContentsMenu() {
       onCancel={onCancel}
       onKeyDown={onKeyDown}
     >
-      <div ref={panelRef} className="contents-menu">
+      <div ref={panelRef} className="contents-menu" data-lenis-prevent>
         <div className="contents-menu__top">
           <div className="contents-menu__masthead" data-menu-chrome>
             <span className="contents-menu__monogram" aria-hidden="true">

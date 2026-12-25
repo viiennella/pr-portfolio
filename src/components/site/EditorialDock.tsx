@@ -1,10 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { TransitionLink } from "@/components/site/TransitionLink";
 import { DURATION, HOME_SECTIONS } from "@/lib/motion";
 import { getRouteTitle } from "@/lib/route-titles";
+
+const SCROLL_THRESHOLD = 12;
+const IDLE_HIDE_MS = 2500;
 
 function getRouteIndex(pathname: string) {
   if (pathname.startsWith("/concepts")) return "02";
@@ -24,13 +27,110 @@ function getContextualBack(pathname: string): { href: string; label: string } {
   return { href: "/", label: "Cover" };
 }
 
+/**
+ * Predictive EditorialDock visibility state machine:
+ * Priority order:
+ *   1. Contents Menu open   -> always hidden
+ *   2. Footer boundary hit  -> always hidden
+ *   3. Dock hovered/focused -> always visible (cancels idle timer)
+ *   4. Scroll down >12px    -> hidden
+ *   5. Scroll up >12px      -> visible (starts 2.5s idle timer)
+ *   6. Idle >= 2.5s         -> auto-hides cleanly
+ */
 export function EditorialDock() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const wrapRef = useRef<HTMLDivElement>(null);
   const tweenRef = useRef<gsap.core.Tween | null>(null);
+  const idleTimerRef = useRef<number | null>(null);
+  const lastYRef = useRef(0);
+  const accumDeltaRef = useRef(0);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [footerHiddenPath, setFooterHiddenPath] = useState<string | null>(null);
+  const [hidden, setHidden] = useState(false);
+
+  const flagsRef = useRef({
+    inFooter: false,
+    menuOpen: false,
+    hovered: false,
+    focused: false,
+    scrollHidden: false,
+    idleHidden: false,
+  });
+
+  const clearIdleTimer = useCallback(() => {
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+  }, []);
+
+  const syncVisibility = useCallback(() => {
+    const f = flagsRef.current;
+    const nextHidden =
+      f.menuOpen ||
+      f.inFooter ||
+      (!f.hovered && !f.focused && (f.scrollHidden || f.idleHidden));
+    setHidden((prev) => (prev === nextHidden ? prev : nextHidden));
+  }, []);
+
+  const scheduleIdleHide = useCallback(() => {
+    clearIdleTimer();
+    const f = flagsRef.current;
+    if (f.menuOpen || f.inFooter || f.hovered || f.focused) return;
+    idleTimerRef.current = window.setTimeout(() => {
+      idleTimerRef.current = null;
+      const cur = flagsRef.current;
+      if (cur.menuOpen || cur.inFooter || cur.hovered || cur.focused) return;
+      cur.idleHidden = true;
+      syncVisibility();
+    }, IDLE_HIDE_MS);
+  }, [clearIdleTimer, syncVisibility]);
+
+  // Route entry: reset transient flags cleanly and start visible with idle countdown
+  useEffect(() => {
+    const f = flagsRef.current;
+    f.inFooter = false;
+    f.menuOpen = false;
+    f.scrollHidden = false;
+    f.idleHidden = false;
+    f.hovered = false;
+    f.focused = false;
+    lastYRef.current = window.scrollY;
+    accumDeltaRef.current = 0;
+    const raf = window.requestAnimationFrame(() => {
+      syncVisibility();
+      scheduleIdleHide();
+    });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      clearIdleTimer();
+    };
+  }, [pathname, clearIdleTimer, scheduleIdleHide, syncVisibility]);
+
+  // Coordinate with full-screen Contents Menu open/close/handoff
+  useEffect(() => {
+    const onMenuOpen = () => {
+      flagsRef.current.menuOpen = true;
+      clearIdleTimer();
+      syncVisibility();
+    };
+    const onMenuClose = () => {
+      flagsRef.current.menuOpen = false;
+      flagsRef.current.idleHidden = false;
+      syncVisibility();
+      scheduleIdleHide();
+    };
+    window.addEventListener("signal:menu-open", onMenuOpen);
+    window.addEventListener("signal:menu-close", onMenuClose);
+    window.addEventListener("signal:menu-closed", onMenuClose);
+    window.addEventListener("signal:menu-handoff", onMenuOpen);
+    return () => {
+      window.removeEventListener("signal:menu-open", onMenuOpen);
+      window.removeEventListener("signal:menu-close", onMenuClose);
+      window.removeEventListener("signal:menu-closed", onMenuClose);
+      window.removeEventListener("signal:menu-handoff", onMenuOpen);
+    };
+  }, [clearIdleTimer, scheduleIdleHide, syncVisibility]);
 
   // Observe actual footer boundary accounting for the dock's vertical band (~76px from bottom)
   useEffect(() => {
@@ -39,7 +139,15 @@ export function EditorialDock() {
 
     const io = new IntersectionObserver(
       ([entry]) => {
-        setFooterHiddenPath(entry.isIntersecting ? pathname : null);
+        const f = flagsRef.current;
+        f.inFooter = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          clearIdleTimer();
+        } else {
+          f.idleHidden = false;
+          scheduleIdleHide();
+        }
+        syncVisibility();
       },
       {
         root: null,
@@ -50,9 +158,61 @@ export function EditorialDock() {
 
     io.observe(footer);
     return () => io.disconnect();
-  }, [pathname]);
+  }, [pathname, clearIdleTimer, scheduleIdleHide, syncVisibility]);
 
-  const hidden = footerHiddenPath === pathname;
+  // Intentional directional scroll detection with threshold accumulator
+  useEffect(() => {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const delta = y - lastYRef.current;
+        lastYRef.current = y;
+
+        // Reset accumulator whenever scroll direction reverses
+        if (
+          (delta > 0 && accumDeltaRef.current < 0) ||
+          (delta < 0 && accumDeltaRef.current > 0)
+        ) {
+          accumDeltaRef.current = 0;
+        }
+        accumDeltaRef.current += delta;
+
+        const f = flagsRef.current;
+        if (f.menuOpen || f.inFooter) {
+          ticking = false;
+          return;
+        }
+
+        if (y <= 60) {
+          f.scrollHidden = false;
+          f.idleHidden = false;
+          syncVisibility();
+          scheduleIdleHide();
+        } else if (accumDeltaRef.current > SCROLL_THRESHOLD) {
+          accumDeltaRef.current = 0;
+          f.scrollHidden = true;
+          clearIdleTimer();
+          syncVisibility();
+        } else if (accumDeltaRef.current < -SCROLL_THRESHOLD) {
+          accumDeltaRef.current = 0;
+          f.scrollHidden = false;
+          f.idleHidden = false;
+          syncVisibility();
+          scheduleIdleHide();
+        } else {
+          scheduleIdleHide();
+        }
+
+        ticking = false;
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [clearIdleTimer, scheduleIdleHide, syncVisibility]);
 
   // Deliberate, silky GSAP hide/reveal motion (~0.72s hide / ~0.78s reveal)
   useEffect(() => {
@@ -80,10 +240,6 @@ export function EditorialDock() {
         tweenRef.current = null;
       },
     });
-
-    return () => {
-      tweenRef.current?.kill();
-    };
   }, [hidden]);
 
   // Track active homepage section
@@ -111,6 +267,32 @@ export function EditorialDock() {
     return () => io.disconnect();
   }, [isHome]);
 
+  const handlePointerEnter = () => {
+    flagsRef.current.hovered = true;
+    flagsRef.current.idleHidden = false;
+    clearIdleTimer();
+    syncVisibility();
+  };
+
+  const handlePointerLeave = () => {
+    flagsRef.current.hovered = false;
+    scheduleIdleHide();
+  };
+
+  const handleFocusCapture = () => {
+    flagsRef.current.focused = true;
+    flagsRef.current.idleHidden = false;
+    clearIdleTimer();
+    syncVisibility();
+  };
+
+  const handleBlurCapture = (event: React.FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      flagsRef.current.focused = false;
+      scheduleIdleHide();
+    }
+  };
+
   const current = isHome
     ? HOME_SECTIONS[activeIdx]
     : { number: getRouteIndex(pathname), label: getRouteTitle(pathname) };
@@ -127,6 +309,10 @@ export function EditorialDock() {
         className="editorial-dock"
         aria-label="Section navigation"
         aria-hidden={hidden ? true : undefined}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onFocusCapture={handleFocusCapture}
+        onBlurCapture={handleBlurCapture}
       >
         <span
           className="editorial-dock__progress"

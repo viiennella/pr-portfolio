@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useMotion } from "@/components/motion/MotionProvider";
 import { TransitionLink } from "@/components/site/TransitionLink";
 import { createReplayTrigger, DURATION, GSAP_EASE } from "@/lib/motion";
 
@@ -12,8 +13,15 @@ if (typeof window !== "undefined") {
 
 type Chapter = { id: string; label: string };
 
+function getHeaderOffset() {
+  const header = document.querySelector<HTMLElement>("header.site-header");
+  const height = header ? header.getBoundingClientRect().height : 72;
+  return -(height + 36);
+}
+
 export function DossierChapters({ chapters }: { chapters: Chapter[] }) {
   const [activeId, setActiveId] = useState(chapters[0]?.id ?? "");
+  const { scrollToTarget } = useMotion();
 
   useGSAP(() => {
     const media = gsap.matchMedia();
@@ -34,6 +42,7 @@ export function DossierChapters({ chapters }: { chapters: Chapter[] }) {
                 duration: DURATION.fade,
                 ease: GSAP_EASE.fine,
               },
+              restVars: { autoAlpha: 1, y: 0 },
             }),
           );
         });
@@ -66,6 +75,41 @@ export function DossierChapters({ chapters }: { chapters: Chapter[] }) {
     return () => cleanups.forEach((cleanup) => cleanup());
   }, [chapters]);
 
+  // Honor direct URL hash entries once mounted
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash) return;
+    if (!chapters.some((c) => c.id === hash)) return;
+    const target = document.getElementById(hash);
+    if (!target) return;
+    const raf = requestAnimationFrame(() => {
+      setActiveId(hash);
+      scrollToTarget(target, getHeaderOffset());
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [chapters, scrollToTarget]);
+
+  const handleSelect = (
+    event: MouseEvent<HTMLAnchorElement>,
+    chapterId: string,
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    const target = document.getElementById(chapterId);
+    if (!target) return;
+    event.preventDefault();
+    setActiveId(chapterId);
+    window.history.replaceState(null, "", `#${chapterId}`);
+    scrollToTarget(target, getHeaderOffset());
+  };
+
   return (
     <nav className="dossier-rail" aria-label="On this dossier">
       <TransitionLink href="/concepts" className="dossier-rail__back">
@@ -80,6 +124,7 @@ export function DossierChapters({ chapters }: { chapters: Chapter[] }) {
           >
             <a
               href={`#${chapter.id}`}
+              onClick={(event) => handleSelect(event, chapter.id)}
               aria-current={activeId === chapter.id ? "location" : undefined}
             >
               <span>{String(index + 1).padStart(2, "0")}</span>
