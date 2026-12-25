@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Contact | Start a PR Conversation",
   description: "Discuss public relations consultancy, media relations, reputation, launches and strategic communications in Sri Lanka.",
   alternates: { canonical: "/contact" },
-  openGraph: { locale: "en_LK", siteName: "Tevin Windsor", title: "Contact Tevin Windsor", description: "Discuss public relations consultancy, media relations, reputation, launches and strategic communications in Sri Lanka." },
+  openGraph: { locale: "en_LK", siteName: "Tevin Windsor", title: "Contact Tevin Windsor", description: "Discuss public relations consultancy, media relations, reputation, launches and strategic communications in Sri Lanka.", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Tevin Windsor / Contact" }] },
 };
 
 export default function ContactPage() {
