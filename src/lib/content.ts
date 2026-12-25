@@ -20,8 +20,11 @@ export function getPost(slug: string): Article | undefined {
   return getVisiblePosts().find((post) => post.slug === slug);
 }
 
+export function getFeaturedConcept(list: Concept[] = getVisibleConcepts()): Concept | undefined {
+  return list.find((concept) => concept.featured) ?? list[0];
+}
+
 export function getVisibleRecordEntries(): RecordEntry[] {
-  // Show verified and active in-progress work in production; show editable planned placeholders only in dev.
   if (process.env.NODE_ENV === "production") {
     return recordEntries.filter(
       (entry) => entry.status === "verified" || entry.status === "in-progress",

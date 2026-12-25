@@ -9,9 +9,7 @@ export function SiteFooter() {
       <div className="site-container">
         <div className="site-footer__top">
           <p className="eyebrow">Colophon / {site.location}</p>
-          <p className="site-footer__clock">
-            <LocalClock />
-          </p>
+          <p className="site-footer__status">{site.availability}</p>
         </div>
 
         <div className="site-footer__masthead">
@@ -24,40 +22,79 @@ export function SiteFooter() {
         </div>
 
         <div className="site-footer__bottom">
-          <div>
+          <div className="site-footer__col">
             <span className="ui-label">Correspondence</span>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <p className="site-footer__note">{site.availability}.</p>
+            <a className="site-footer__link" href={`mailto:${site.email}`}>
+              {site.email}
+            </a>
+            <p className="site-footer__note">
+              Internships, entry-level roles, research &amp; editorial
+              conversations.
+            </p>
           </div>
 
-          <nav id="contents" aria-label="Contents">
-            <span className="ui-label">Contents</span>
-            {navigation.map((item) => (
-              <TransitionLink href={item.href} key={item.href}>
-                <span>{item.number} /</span> {item.label}
-              </TransitionLink>
-            ))}
+          <nav className="site-footer__col" id="contents" aria-label="Index">
+            <span className="ui-label">Index</span>
+            <div className="site-footer__stack">
+              {navigation.map((item) => (
+                <TransitionLink
+                  href={item.href}
+                  key={item.href}
+                  className="site-footer__link"
+                >
+                  <span className="site-footer__num">{item.number}</span>
+                  <span>{item.label}</span>
+                </TransitionLink>
+              ))}
+            </div>
           </nav>
 
-          <div>
-            <span className="ui-label">Elsewhere</span>
-            {site.linkedinUrl.startsWith("https://") ? (
-              <a href={site.linkedinUrl} target="_blank" rel="noreferrer">
-                LinkedIn <span className="cta-arrow" aria-hidden="true">↗</span>
+          <div className="site-footer__col">
+            <span className="ui-label">Profile &amp; CV</span>
+            <div className="site-footer__stack">
+              {site.linkedinUrl.startsWith("https://") ? (
+                <a
+                  href={site.linkedinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="site-footer__link"
+                >
+                  <span>LinkedIn</span>
+                  <span className="cta-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              ) : null}
+              <a
+                href="/files/TevinWijeratne_CV-1.pdf"
+                download
+                className="site-footer__link"
+              >
+                <span>Download CV</span>
+                <span aria-hidden="true">↓</span>
               </a>
-            ) : (
-              <TransitionLink href="/contact">
-                Direct enquiry{" "}
-                <span className="cta-arrow" aria-hidden="true">↗</span>
+              <TransitionLink href="/contact" className="site-footer__link">
+                <span>Direct enquiry</span>
+                <span className="cta-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </TransitionLink>
-            )}
-            <a
-              href="/files/TevinWijeratne_CV-1.pdf"
-              download
-              style={{ marginTop: "8px" }}
-            >
-              Download CV <span aria-hidden="true">↓</span>
-            </a>
+            </div>
+          </div>
+
+          <div className="site-footer__col site-footer__col--place">
+            <span className="ui-label">{site.city}</span>
+            <p className="site-footer__clock">
+              <LocalClock />
+            </p>
+            <p className="site-footer__note">
+              {site.location}
+              <br />
+              Formal CV issued under {site.legalCvName}.
+            </p>
+            <span className="site-footer__monogram-sm" aria-hidden="true">
+              {site.monogram}
+            </span>
           </div>
         </div>
 

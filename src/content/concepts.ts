@@ -229,6 +229,7 @@ export const concepts = [
     clientLabel: "Illustrative reputation brief",
     year: "2026",
     status: "illustrative",
+    featured: true,
     services: [
       "Issues preparedness",
       "Reputation strategy",

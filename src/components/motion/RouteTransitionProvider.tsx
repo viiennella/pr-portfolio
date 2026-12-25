@@ -11,9 +11,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
-import { DURATION, GSAP_EASE } from "@/lib/motion";
-import { getRouteTitle } from "@/lib/route-titles";
-import { site } from "@/lib/site";
+import { GSAP_EASE } from "@/lib/motion";
 
 type TransitionApi = {
   navigate: (href: string, replace?: boolean) => void;
@@ -37,71 +35,87 @@ export function useRouteTransition() {
 
 type Pending = {
   path: string;
-  title: string;
   source: "link" | "history";
   token: number;
 };
 
+/**
+ * Ivory Paper Cross-Dissolve + Hairline Wipe
+ * Quiet matte ivory veil fades in while a single thin emerald leading rule
+ * traces horizontally across the frame; outgoing content drifts gently upward.
+ */
 export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const curtainRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLSpanElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const ruleRef = useRef<HTMLSpanElement>(null);
   const busyRef = useRef(false);
   const tokenRef = useRef(0);
   const pendingRef = useRef<Pending | null>(null);
   const coverPromiseRef = useRef<Promise<void>>(Promise.resolve());
   const previousPathRef = useRef(pathname);
   const [visible, setVisible] = useState(false);
-  const [title, setTitle] = useState<string>(site.name);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  const cover = useCallback(
-    (nextTitle: string, duration: number = DURATION.curtainIn) => {
-      setTitle(nextTitle);
-      setVisible(true);
-      setIsTransitioning(true);
-      const curtain = curtainRef.current;
-      const label = titleRef.current;
-      if (!curtain) return Promise.resolve();
-      gsap.killTweensOf([curtain, label].filter(Boolean));
-      gsap.set(curtain, { yPercent: -100, autoAlpha: 1 });
-      if (label) gsap.set(label, { yPercent: 60, autoAlpha: 0 });
+  const cover = useCallback((duration = 0.36) => {
+    setVisible(true);
+    setIsTransitioning(true);
+    const veil = veilRef.current;
+    const rule = ruleRef.current;
+    const shell = document.querySelector<HTMLElement>("#main-content");
+    if (!veil) return Promise.resolve();
 
-      return new Promise<void>((resolve) => {
-        const tl = gsap.timeline({ onComplete: resolve });
-        tl.to(curtain, {
-          yPercent: 0,
+    gsap.killTweensOf([veil, rule, shell].filter(Boolean));
+    gsap.set(veil, { autoAlpha: 0 });
+    if (rule) {
+      gsap.set(rule, { scaleX: 0, transformOrigin: "left center", autoAlpha: 1 });
+    }
+
+    return new Promise<void>((resolve) => {
+      const tl = gsap.timeline({ onComplete: resolve });
+      if (shell) {
+        tl.to(
+          shell,
+          { y: -12, opacity: 0.45, duration: duration * 0.9, ease: "power2.in" },
+          0,
+        );
+      }
+      tl.to(
+        veil,
+        {
+          autoAlpha: 1,
           duration,
-          ease: GSAP_EASE.curtain,
-        });
-        if (label) {
-          tl.to(
-            label,
-            {
-              yPercent: 0,
-              autoAlpha: 1,
-              duration: Math.max(0.28, duration * 0.65),
-              ease: GSAP_EASE.editorial,
-            },
-            duration * 0.35,
-          );
-        }
-      });
-    },
-    [],
-  );
+          ease: GSAP_EASE.fine,
+        },
+        0,
+      );
+      if (rule) {
+        tl.to(
+          rule,
+          {
+            scaleX: 1,
+            duration: duration * 1.05,
+            ease: GSAP_EASE.editorial,
+          },
+          0.04,
+        );
+      }
+    });
+  }, []);
 
   const reveal = useCallback((moveFocus: boolean) => {
-    const curtain = curtainRef.current;
-    const label = titleRef.current;
+    const veil = veilRef.current;
+    const rule = ruleRef.current;
+    const shell = document.querySelector<HTMLElement>("#main-content");
 
     const emitPageReveal = () => {
       window.dispatchEvent(new Event("signal:page-reveal"));
     };
 
     const finish = () => {
-      if (curtain) gsap.set(curtain, { autoAlpha: 0 });
+      if (veil) gsap.set(veil, { autoAlpha: 0 });
+      if (rule) gsap.set(rule, { scaleX: 0, autoAlpha: 0 });
+      if (shell) gsap.set(shell, { clearProps: "transform,opacity" });
       setVisible(false);
       setIsTransitioning(false);
       busyRef.current = false;
@@ -121,36 +135,54 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    if (!curtain || prefersReducedMotion()) {
+    if (!veil || prefersReducedMotion()) {
       emitPageReveal();
       finish();
       return;
     }
 
+    if (shell) {
+      gsap.set(shell, { y: 14, opacity: 0.72 });
+    }
+    if (rule) {
+      gsap.set(rule, { transformOrigin: "right center" });
+    }
+
     const tl = gsap.timeline({ onComplete: finish });
-    if (label) {
+    if (rule) {
       tl.to(
-        label,
+        rule,
         {
-          yPercent: -45,
-          autoAlpha: 0,
-          duration: 0.28,
-          ease: "power2.in",
+          scaleX: 0,
+          autoAlpha: 0.4,
+          duration: 0.36,
+          ease: GSAP_EASE.editorial,
         },
         0,
       );
     }
     tl.to(
-      curtain,
+      veil,
       {
-        yPercent: 100,
-        duration: DURATION.curtainOut,
-        ease: GSAP_EASE.curtain,
+        autoAlpha: 0,
+        duration: 0.46,
+        ease: GSAP_EASE.fine,
       },
-      0.06,
+      0.04,
     );
-    // Start incoming page text reveals as the curtain passes the midline.
-    tl.call(emitPageReveal, [], 0.3);
+    if (shell) {
+      tl.to(
+        shell,
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.56,
+          ease: GSAP_EASE.editorial,
+        },
+        0.04,
+      );
+    }
+    tl.call(emitPageReveal, [], 0.14);
   }, []);
 
   const navigate = useCallback(
@@ -162,6 +194,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (nextPath === pathname) {
+        window.dispatchEvent(new Event("signal:menu-close"));
         if (url.hash) {
           document.querySelector(url.hash)?.scrollIntoView({ behavior: "smooth" });
           return;
@@ -175,7 +208,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       const token = tokenRef.current;
       pendingRef.current = {
         path: nextPath,
-        title: getRouteTitle(nextPath),
         source: "link",
         token,
       };
@@ -196,12 +228,13 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         return;
       }
       document.documentElement.dataset.routeTransition = "true";
-      window.dispatchEvent(new Event("signal:menu-close"));
+      // Handoff cleanly from ContentsMenu without running two competing curtains.
+      window.dispatchEvent(new Event("signal:menu-handoff"));
       document.documentElement.dataset.scrollLocked = "true";
       window.dispatchEvent(
         new CustomEvent("signal:scroll-lock", { detail: { locked: true } }),
       );
-      coverPromiseRef.current = cover(getRouteTitle(nextPath));
+      coverPromiseRef.current = cover(0.36);
       void coverPromiseRef.current.then(() => {
         if (pendingRef.current?.token !== token) return;
         if (replace) router.replace(href);
@@ -243,7 +276,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       busyRef.current = true;
       pendingRef.current = {
         path: nextPath,
-        title: getRouteTitle(nextPath),
         source: "history",
         token,
       };
@@ -252,12 +284,12 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         return;
       }
       document.documentElement.dataset.routeTransition = "true";
-      window.dispatchEvent(new Event("signal:menu-close"));
+      window.dispatchEvent(new Event("signal:menu-handoff"));
       document.documentElement.dataset.scrollLocked = "true";
       window.dispatchEvent(
         new CustomEvent("signal:scroll-lock", { detail: { locked: true } }),
       );
-      coverPromiseRef.current = cover(getRouteTitle(nextPath), 0.34);
+      coverPromiseRef.current = cover(0.28);
       void coverPromiseRef.current.then(() => {
         if (pendingRef.current?.token !== token) return;
         if (window.location.pathname === previousPathRef.current) reveal(false);
@@ -276,22 +308,11 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
     <TransitionContext.Provider value={api}>
       {children}
       <div
-        ref={curtainRef}
-        className={`route-curtain${visible ? " is-visible" : ""}`}
+        ref={veilRef}
+        className={`route-veil${visible ? " is-visible" : ""}`}
         aria-hidden="true"
       >
-        <span className="route-curtain__folio">
-          {site.name} / {site.descriptor}
-        </span>
-        <div className="route-curtain__center">
-          <span className="route-curtain__rule" />
-          <span className="route-curtain__title" ref={titleRef}>
-            {title}
-          </span>
-        </div>
-        <span className="route-curtain__index">
-          {site.city} / Issue 01
-        </span>
+        <span ref={ruleRef} className="route-veil__rule" />
       </div>
     </TransitionContext.Provider>
   );

@@ -18,6 +18,7 @@ const chapterLabel: Record<RecordEntry["category"], string> = {
   speaking: "Speaking",
   recognition: "Recognition",
   independent: "Independent study",
+  leadership: "Leadership",
 };
 
 export function RecordTimeline({ entries }: Props) {
@@ -56,7 +57,7 @@ export function RecordTimeline({ entries }: Props) {
     <section
       className="record-timeline"
       ref={root}
-      aria-label="Experience, study, and independent work chronology"
+      aria-label="Experience, education, and leadership chronology"
     >
       <svg
         className="record-line"
@@ -70,7 +71,7 @@ export function RecordTimeline({ entries }: Props) {
 
       {entries.length === 0 ? (
         <div className="brief-received">
-          <p className="eyebrow">Chronology / In progress</p>
+          <p className="eyebrow">Chronology · In progress</p>
           <h2>A record should be precise.</h2>
           <p>
             Verified experience and education entries are added only once
@@ -78,13 +79,15 @@ export function RecordTimeline({ entries }: Props) {
           </p>
           <TransitionLink className="text-link" href="/contact">
             <span>Request a conversation</span>
-            <span className="cta-arrow" aria-hidden="true">↗</span>
+            <span className="cta-arrow" aria-hidden="true">
+              ↗
+            </span>
           </TransitionLink>
         </div>
       ) : (
         <ol className="record-list">
           {entries.map((entry, index) => (
-            <li className="record-entry" key={entry.id}>
+            <li className="record-entry" key={entry.id} data-reveal-fade>
               <div className="record-entry__year">
                 <span className="record-entry__index">
                   {String(index + 1).padStart(2, "0")}
@@ -94,21 +97,14 @@ export function RecordTimeline({ entries }: Props) {
               <div className="record-entry__body">
                 <p className="eyebrow">
                   {chapterLabel[entry.category]}
-                  {entry.status === "planned" ? " · Editable placeholder" : ""}
+                  {entry.credentialNote ? ` · ${entry.credentialNote}` : ""}
+                  {entry.status === "in-progress" ? " · Ongoing" : ""}
                 </p>
                 <h3>{entry.role}</h3>
                 <p className="record-entry__organisation">
                   {entry.organisation}
                 </p>
-                <details
-                  className="record-entry__details"
-                  open={index === 0}
-                >
-                  <summary>
-                    Read note <span aria-hidden="true">+</span>
-                  </summary>
-                  <p>{entry.description}</p>
-                </details>
+                <p className="record-entry__summary">{entry.description}</p>
               </div>
             </li>
           ))}

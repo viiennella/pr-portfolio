@@ -9,8 +9,9 @@ export const site = {
   city: "Colombo",
   country: "Sri Lanka",
   email: "tevinwijeratneofficial@gmail.com",
+  legalCvName: "Tevin Wijeratne",
   availability: "Open to internships, entry-level roles & select collaborations",
-  linkedinUrl: "", // Replace with verified https://linkedin.com/in/... URL
+  linkedinUrl: "https://www.linkedin.com/in/tevinwijeratne/",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description:
     "Editorial portfolio of Tevin Windsor in Colombo, Sri Lanka — transitioning into public relations, reputation strategy, and cultural communications.",

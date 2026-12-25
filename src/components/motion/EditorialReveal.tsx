@@ -16,11 +16,9 @@ type Props = {
 
 /**
  * Shared harmonic reveal scope for editorial pages.
- * Targets:
- *  - [data-reveal-line]  masked vertical serif/sans line rise (inside overflow:hidden wrapper)
- *  - [data-reveal-rule]  hairline horizontal rule draw (scaleX 0 -> 1)
- *  - [data-reveal-plate] compact editorial image clip-path reveal
- *  - [data-reveal-fade]  quiet fade + micro lift for eyebrows, decks, metadata
+ * - [data-reveal-hero] elements animate once on entry / route reveal.
+ * - All other scroll-triggered elements replay cleanly whenever scrolled
+ *   completely out of view and re-entered (bidirectional without flicker).
  */
 export function EditorialReveal({
   children,
@@ -89,21 +87,21 @@ export function EditorialReveal({
                 ease: GSAP_EASE.fine,
                 stagger: 0.055,
               },
-              0.18,
+              0.16,
             );
           }
           if (plates.length) {
             tl.fromTo(
               plates,
-              { clipPath: "inset(100% 0% 0% 0%)", scale: 1.06 },
+              { clipPath: "inset(100% 0% 0% 0%)", scale: 1.05 },
               {
                 clipPath: "inset(0% 0% 0% 0%)",
                 scale: 1,
                 duration: DURATION.plate,
                 ease: GSAP_EASE.editorialInOut,
-                stagger: 0.1,
+                stagger: 0.09,
               },
-              0.16,
+              0.14,
             );
           }
         };
@@ -131,71 +129,108 @@ export function EditorialReveal({
           }
         }
 
-        // Scroll-triggered reveals for everything not marked [data-reveal-hero]
+        // Helper for quiet bidirectional ScrollTrigger replay (no flicker inside band)
+        const bindReplay = (
+          el: HTMLElement,
+          fromVars: gsap.TweenVars,
+          toVars: gsap.TweenVars,
+          start = "top 88%",
+          end = "bottom 8%",
+        ) => {
+          gsap.set(el, fromVars);
+          const play = () =>
+            gsap.to(el, {
+              ...toVars,
+              overwrite: "auto",
+            });
+          const reset = () => {
+            gsap.killTweensOf(el);
+            gsap.set(el, fromVars);
+          };
+
+          ScrollTrigger.create({
+            trigger: el,
+            start,
+            end,
+            invalidateOnRefresh: true,
+            onEnter: play,
+            onEnterBack: play,
+            onLeave: reset,
+            onLeaveBack: reset,
+          });
+        };
+
         scope
-          .querySelectorAll<HTMLElement>("[data-reveal-rule]:not([data-reveal-hero])")
+          .querySelectorAll<HTMLElement>(
+            "[data-reveal-rule]:not([data-reveal-hero])",
+          )
           .forEach((el) => {
-            gsap.fromTo(
+            bindReplay(
               el,
               { scaleX: 0, transformOrigin: "left center" },
-              {
-                scaleX: 1,
-                duration: DURATION.rule,
-                ease: GSAP_EASE.editorial,
-                scrollTrigger: { trigger: el, start: "top 90%", once: true },
-              },
+              { scaleX: 1, duration: DURATION.rule, ease: GSAP_EASE.editorial },
+              "top 92%",
+              "bottom 4%",
             );
           });
 
         scope
-          .querySelectorAll<HTMLElement>("[data-reveal-line]:not([data-reveal-hero])")
+          .querySelectorAll<HTMLElement>(
+            "[data-reveal-line]:not([data-reveal-hero])",
+          )
           .forEach((el) => {
-            gsap.fromTo(
+            bindReplay(
               el,
-              { yPercent: 106, autoAlpha: 0.8 },
+              { yPercent: 106, autoAlpha: 0.72 },
               {
                 yPercent: 0,
                 autoAlpha: 1,
-                duration: 0.96,
+                duration: 0.92,
                 ease: GSAP_EASE.editorial,
-                scrollTrigger: { trigger: el, start: "top 89%", once: true },
               },
+              "top 90%",
+              "bottom 6%",
             );
           });
 
         scope
-          .querySelectorAll<HTMLElement>("[data-reveal-plate]:not([data-reveal-hero])")
+          .querySelectorAll<HTMLElement>(
+            "[data-reveal-plate]:not([data-reveal-hero])",
+          )
           .forEach((el) => {
-            gsap.fromTo(
+            bindReplay(
               el,
-              { clipPath: "inset(12% 0% 0% 0%)", y: 20 },
+              { clipPath: "inset(10% 0% 0% 0%)", y: 20 },
               {
                 clipPath: "inset(0% 0% 0% 0%)",
                 y: 0,
-                duration: 1.04,
+                duration: 0.96,
                 ease: GSAP_EASE.editorial,
-                scrollTrigger: { trigger: el, start: "top 87%", once: true },
               },
+              "top 88%",
+              "bottom 8%",
             );
           });
 
         scope
-          .querySelectorAll<HTMLElement>("[data-reveal-fade]:not([data-reveal-hero])")
+          .querySelectorAll<HTMLElement>(
+            "[data-reveal-fade]:not([data-reveal-hero])",
+          )
           .forEach((el) => {
-            gsap.fromTo(
+            bindReplay(
               el,
-              { y: 18, autoAlpha: 0 },
-              {
-                y: 0,
-                autoAlpha: 1,
-                duration: 0.78,
-                ease: GSAP_EASE.fine,
-                scrollTrigger: { trigger: el, start: "top 89%", once: true },
-              },
+              { y: 20, autoAlpha: 0 },
+              { y: 0, autoAlpha: 1, duration: 0.76, ease: GSAP_EASE.fine },
+              "top 90%",
+              "bottom 6%",
             );
           });
 
+        const onRefresh = () => ScrollTrigger.refresh();
+        window.addEventListener("signal:layout-refresh", onRefresh);
+
         return () => {
+          window.removeEventListener("signal:layout-refresh", onRefresh);
           if (onReady) {
             window.removeEventListener("signal:entry-complete", onReady);
             window.removeEventListener("signal:page-reveal", onReady);

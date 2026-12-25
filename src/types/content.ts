@@ -8,6 +8,7 @@ export type Concept = {
   clientLabel: string;
   year: string;
   status: EvidenceStatus;
+  featured?: boolean;
   services: string[];
   coverImage: string;
   coverAlt: string;
@@ -59,6 +60,9 @@ export type RecordEntry = {
     | "education"
     | "speaking"
     | "recognition"
-    | "independent";
+    | "independent"
+    | "leadership";
   status: "verified" | "in-progress" | "planned";
+  highlight?: boolean;
+  credentialNote?: string;
 };

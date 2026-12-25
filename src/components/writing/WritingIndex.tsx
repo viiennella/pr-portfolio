@@ -27,115 +27,168 @@ export function WritingIndex({ posts }: { posts: Article[] }) {
   const remaining = visiblePosts.filter((post) => post.slug !== featured?.slug);
 
   return (
-    <div>
-      <div
-        className="filter-tabs"
-        role="group"
-        aria-label="Filter journal entries by category"
-      >
-        {categories.map((category) => (
-          <button
-            key={category}
-            type="button"
-            className="filter-tab"
-            aria-pressed={activeCategory === category}
-            onClick={() => setActiveCategory(category)}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
-
-      {featured ? (
-        <article className="journal-feature">
-          {featured.coverImage ? (
-            <TransitionLink
-              href={`/writing/${featured.slug}`}
-              className="journal-feature__image-link"
+    <div className="journal-archive">
+      {/* Category rail on warm ivory */}
+      <section className="band band--paper band--tight">
+        <div className="site-container">
+          <div className="studies-toolbar">
+            <div
+              className="filter-tabs"
+              role="group"
+              aria-label="Filter journal entries by category"
             >
-              <div className="editorial-plate journal-feature__plate">
-                <Image
-                  src={featured.coverImage}
-                  alt={featured.coverAlt}
-                  fill
-                  sizes="(max-width: 1023px) 92vw, 560px"
-                />
-              </div>
-            </TransitionLink>
-          ) : null}
-
-          <div className="journal-feature__copy">
-            <p className="eyebrow">
-              {featured.content?.length ? "Featured essay" : "Featured outline"} / {featured.category}
-            </p>
-            <h2>
-              <TransitionLink href={`/writing/${featured.slug}`}>
-                {featured.title}
-              </TransitionLink>
-            </h2>
-            <p className="editorial-serif">{featured.standfirst}</p>
-            <div className="journal-meta">
-              {featured.readingMinutes} min read · {featured.publishedAt}
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  className="filter-tab"
+                  aria-pressed={activeCategory === category}
+                  onClick={() => setActiveCategory(category)}
+                >
+                  {category}
+                </button>
+              ))}
             </div>
-            {featured.status === "sample" ? (
-              <p className="sample-disclosure">
-                {featured.content?.length
-                  ? "Essay draft / in development"
-                  : "Working outline"}
-              </p>
-            ) : null}
-            <TransitionLink
-              href={`/writing/${featured.slug}`}
-              className="text-link"
-            >
-              <span>
-                {featured.content?.length ? "Read the essay" : "Open outline"}
-              </span>
-              <span className="cta-arrow" aria-hidden="true">↗</span>
-            </TransitionLink>
+            <p className="studies-toolbar__count">
+              {String(visiblePosts.length).padStart(2, "0")}{" "}
+              {visiblePosts.length === 1 ? "essay" : "essays"}
+            </p>
           </div>
-        </article>
+        </div>
+      </section>
+
+      {/* Featured essay on deep ink band */}
+      {featured ? (
+        <section className="band band--ink journal-feature-band">
+          <div className="site-container">
+            <article className="journal-feature journal-feature--on-dark">
+              {featured.coverImage ? (
+                <TransitionLink
+                  href={`/writing/${featured.slug}`}
+                  className="journal-feature__image-link"
+                >
+                  <div
+                    className="editorial-plate journal-feature__plate"
+                    data-reveal-plate
+                  >
+                    <Image
+                      src={featured.coverImage}
+                      alt={featured.coverAlt}
+                      fill
+                      priority
+                      sizes="(max-width: 1023px) 92vw, 600px"
+                    />
+                  </div>
+                </TransitionLink>
+              ) : null}
+
+              <div className="journal-feature__copy" data-reveal-fade>
+                <p className="eyebrow eyebrow--on-dark">
+                  Lead essay · {featured.category}
+                </p>
+                <h2>
+                  <TransitionLink href={`/writing/${featured.slug}`}>
+                    {featured.title}
+                  </TransitionLink>
+                </h2>
+                <p className="editorial-serif journal-feature__standfirst">
+                  {featured.standfirst}
+                </p>
+                <div className="journal-meta journal-meta--on-dark">
+                  <span>{featured.readingMinutes} min read</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{featured.publishedAt}</span>
+                </div>
+                {featured.status === "sample" ? (
+                  <p className="sample-disclosure sample-disclosure--on-dark">
+                    Editorial draft for review
+                  </p>
+                ) : null}
+                <TransitionLink
+                  href={`/writing/${featured.slug}`}
+                  className="cta-primary cta-primary--on-dark"
+                >
+                  <span>Read the essay</span>
+                  <span className="cta-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </TransitionLink>
+              </div>
+            </article>
+          </div>
+        </section>
       ) : null}
 
-      <div className="journal-list-heading">
-        <span>The Notebook</span>
-        <span>{String(remaining.length).padStart(2, "0")} outlines &amp; notes</span>
-      </div>
-
-      <div>
-        {remaining.map((post, index) => (
-          <TransitionLink
-            href={`/writing/${post.slug}`}
-            className="journal-row"
-            key={post.slug}
-            aria-label={`Read ${post.title}`}
-          >
-            <span className="journal-row__number">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <div className="journal-row__copy">
-              <p className="folio">
-                {post.category} · {post.readingMinutes} min read
-              </p>
-              <h3>{post.title}</h3>
-              <p className="journal-row__standfirst">{post.standfirst}</p>
+      {/* Remaining essays editorial grid on crisp white */}
+      {remaining.length > 0 ? (
+        <section className="band band--white journal-grid-band">
+          <div className="site-container">
+            <div className="studies-band-head" data-reveal-fade>
+              <p className="eyebrow">Volume 01 · Essays</p>
+              <span className="folio">
+                {String(remaining.length).padStart(2, "0")} illustrated entries
+              </span>
             </div>
-            <span className="journal-row__kind">
-              {post.content?.length ? "Essay" : "Working outline"}
-            </span>
-            <span className="journal-row__arrow cta-arrow" aria-hidden="true">
-              ↗
-            </span>
-          </TransitionLink>
-        ))}
 
-        {!featured ? (
-          <p className="editorial-serif" style={{ paddingBlock: "40px" }}>
-            No entries in this category yet. Choose another subject to continue
-            reading.
-          </p>
-        ) : null}
-      </div>
+            <div className="journal-card-grid">
+              {remaining.map((post, index) => (
+                <article
+                  className="journal-card"
+                  key={post.slug}
+                  data-reveal-fade
+                >
+                  <TransitionLink
+                    href={`/writing/${post.slug}`}
+                    className="journal-card__link"
+                  >
+                    {post.coverImage ? (
+                      <div className="editorial-plate journal-card__plate">
+                        <Image
+                          src={post.coverImage}
+                          alt={post.coverAlt}
+                          fill
+                          sizes="(max-width: 767px) 92vw, (max-width: 1199px) 46vw, 420px"
+                        />
+                      </div>
+                    ) : null}
+                    <div className="journal-card__meta">
+                      <span>
+                        {String(index + 1).padStart(2, "0")} · {post.category}
+                      </span>
+                      <span>{post.readingMinutes} min read</span>
+                    </div>
+                    <h3 className="journal-card__title">{post.title}</h3>
+                    <p className="journal-card__standfirst">
+                      {post.standfirst}
+                    </p>
+                    <div className="journal-card__foot">
+                      <span>
+                        {post.status === "sample"
+                          ? "Editorial draft"
+                          : "Published"}
+                      </span>
+                      <span className="cta-arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </div>
+                  </TransitionLink>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {!featured ? (
+        <section className="band band--paper">
+          <div className="site-container">
+            <p className="editorial-serif">
+              No entries in this category yet. Choose another subject to
+              continue reading.
+            </p>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }
