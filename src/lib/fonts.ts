@@ -1,25 +1,28 @@
-import localFont from "next/font/local";
+import { Caveat } from "next/font/google";
+import { Fraunces } from "next/font/google";
+import { Inter } from "next/font/google";
+import { Newsreader } from "next/font/google";
 
-export const blackletter = localFont({
-  src: "../app/fonts/UnifrakturCook-Bold.ttf",
-  variable: "--font-blackletter",
+export const fraunces = Fraunces({
+  subsets: ["latin"],
   display: "swap",
-  weight: "700",
-  fallback: ["Georgia", "serif"],
+  variable: "--font-fraunces",
 });
 
-export const newsreader = localFont({
-  src: "../app/fonts/Newsreader-VariableFont_opsz,wght.ttf",
-  variable: "--font-editorial",
+export const inter = Inter({
+  subsets: ["latin"],
   display: "swap",
-  weight: "200 800",
-  fallback: ["Georgia", "serif"],
+  variable: "--font-inter",
 });
 
-export const dmSans = localFont({
-  src: "../app/fonts/DMSans-VariableFont_opsz,wght.ttf",
-  variable: "--font-grotesk",
+export const newsreader = Newsreader({
+  subsets: ["latin"],
   display: "swap",
-  weight: "100 1000",
-  fallback: ["Arial", "sans-serif"],
+  variable: "--font-newsreader",
+});
+
+export const caveat = Caveat({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-caveat",
 });

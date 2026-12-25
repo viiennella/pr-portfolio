@@ -1,324 +1,140 @@
 import Image from "next/image";
-import { HeroReveal } from "@/components/motion/HeroReveal";
-import { AttentionEdit } from "@/components/home/AttentionEdit";
-import { TransitionLink } from "@/components/site/TransitionLink";
-import { getVisibleConcepts, getVisiblePosts } from "@/lib/content";
-import { site } from "@/lib/site";
-import Hero from "@/components/hero/Hero";
-const services = [
-  {
-    number: "01",
-    title: "Media relations",
-    line: "Make the story useful to the room.",
-    copy: "I develop the editorial angle, prepare the evidence and build thoughtful relationships with journalists and editors.",
-  },
-  {
-    number: "02",
-    title: "Thought leadership",
-    line: "Put a sharper idea into circulation.",
-    copy: "I help leaders turn experience into a clear argument and give it a public life through writing, interviews and speaking.",
-  },
-  {
-    number: "03",
-    title: "Reputation and issues",
-    line: "Prepare before the room gets difficult.",
-    copy: "I help teams anticipate hard questions and prepare communication that is timely, factual and accountable.",
-  },
-  {
-    number: "04",
-    title: "Launch strategy",
-    line: "Give the announcement a reason to travel.",
-    copy: "I shape the narrative, evidence, media context and next chapter around a launch.",
-  },
-  {
-    number: "05",
-    title: "Executive visibility",
-    line: "Make expertise easier to recognise.",
-    copy: "I develop executive positioning around a genuine point of view and a consistent contribution to public conversation.",
-  },
-  {
-    number: "06",
-    title: "Cultural partnerships",
-    line: "Find the meeting point, not the logo swap.",
-    copy: "I look for partnerships where every participant has a meaningful role in the cultural conversation.",
-  },
-];
+import Link from "next/link";
+import { RewriteHeadline } from "@/components/home/RewriteHeadline";
+import { caseStudies } from "@/data/case-studies";
+import { siteConfig } from "@/data/site";
 
 export default function HomePage() {
-  const concepts = getVisibleConcepts();
-  const posts = getVisiblePosts();
-  const featuredConcepts = concepts.slice(0, 3);
-  const featuredPost = posts.find((post) => post.featured) ?? posts[0];
-  return (
-    <HeroReveal>
-      <div className="home-page">
-        <section>
-          <Hero />
-        </section>
-        <section
-          id="home-hero"
-          className="home-hero site-container"
-          aria-labelledby="home-title"
-        >
-          <div className="home-hero__copy">
-            <p className="eyebrow">
-              Independent PR consultant / {site.location}
-            </p>
-            <h1
-              id="home-title"
-              className="home-hero__title display-blackletter"
-            >
-              <span className="home-hero__line-mask">
-                <span data-hero-line>Make the</span>
-              </span>
-              <span className="home-hero__line-mask">
-                <span data-hero-line>story matter.</span>
-              </span>
-            </h1>
-            <p className="home-hero__standfirst editorial-serif">
-              I build the framing, relationships and timing that help good ideas
-              earn attention, and give that attention somewhere credible to
-              land.
-            </p>
-            <p className="home-hero__folio folio">
-              Strategy / Media / Reputation / 001
-            </p>
-          </div>
-          <figure className="home-hero__portrait">
+  const featured = caseStudies.slice(0, 3);
 
-            <figcaption className="caption">
-              THE SIGNAL EDITION / PORTRAIT STUDY / 001
-            </figcaption>
-          </figure>
-          <div className="home-hero__index folio" aria-hidden="true">
-            THE SIGNAL EDITION / ISSUE 001{" "}
-            <span>SCROLL TO OPEN THE ISSUE ↓</span>
-          </div>
-        </section>
-        <section
-          id="manifesto"
-          className="home-manifesto section-pad"
-          aria-labelledby="manifesto-title"
-        >
-          <div className="site-container home-manifesto__grid">
-            <p className="eyebrow">01 / Point of view</p>
-            <div>
-              <h2
-                id="manifesto-title"
-                className="home-manifesto__title display-editorial"
-              >
-                Attention is easy to ask for. <em>Harder to deserve.</em>
-              </h2>
-              <p className="home-manifesto__copy editorial-serif">
-                Public attention is shaped by access, repetition, credibility
-                and timing. A strong idea can disappear behind the wrong
-                framing. A loud announcement can travel without leaving much
-                behind. I work on the choices that make a story relevant to the
-                people who need to understand it: the argument, the evidence,
-                the people who can give it context and the moment it should
-                enter the conversation.
-              </p>
-            </div>
-          </div>
-        </section>
-        <p className="folio">THE EDITORIAL POSITION / 01—03</p>
-        <AttentionEdit />
-        <section
-          id="services"
-          className="services-section section-pad"
-          aria-labelledby="services-title"
-        >
-          <div className="site-container">
-            <div className="section-heading">
-              <p className="eyebrow">03 / Areas of practice</p>
-              <h2 id="services-title" className="display-editorial">
-                Different briefs. <em>One standard.</em>
-              </h2>
-              <p className="section-heading__deck editorial-serif">
-                Different briefs need different instruments. The common thread
-                is judgement: what to say, who needs to hear it, what makes it
-                credible and what should happen next.
-              </p>
-            </div>
-            <div className="service-list">
-              {services.map((service) => (
-                <article className="service-row" key={service.number}>
-                  <span className="service-row__number folio">
-                    {service.number}
-                  </span>
-                  <h3>{service.title}</h3>
-                  <div>
-                    <p className="service-row__line editorial-serif">
-                      {service.line}
-                    </p>
-                    <p className="service-row__copy">{service.copy}</p>
-                  </div>
-                  <span className="service-row__mark" aria-hidden="true">
-                    {" "}
-                  </span>
-                  ↗
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-        <section
-          id="dossiers"
-          className="home-concepts section-pad"
-          aria-labelledby="home-concepts-title"
-        >
-          <div className="site-container">
-            <div className="section-heading section-heading--split">
-              <div>
-                <p className="eyebrow">04 / Selected dossiers</p>
-                <h2 id="home-concepts-title" className="display-editorial">
-                  A point of view, <em>put to work.</em>
-                </h2>
-              </div>
-              <p className="section-heading__deck editorial-serif">
-                These studies show how I approach a brief, find the editorial
-                opening and build a route from idea to public understanding.
-              </p>
-            </div>
-            <div className="home-concepts__grid">
-              {featuredConcepts.map((concept) => (
-                <article className="home-concept-card" key={concept.slug}>
-                  <TransitionLink
-                    href={`/concepts/${concept.slug}`}
-                    className="home-concept-card__link"
-                  >
-                    <div className="home-concept-card__image">
-                      <Image
-                        src={concept.coverImage}
-                        alt={concept.coverAlt}
-                        fill
-                        sizes="(max-width: 760px) 90vw, 30vw"
-                      />
-                    </div>
-                    <div className="home-concept-card__meta folio">
-                      <span>
-                        {concept.number} / {concept.sector}
-                      </span>
-                      <span>
-                        {concept.status === "verified"
-                          ? "VERIFIED WORK"
-                          : concept.status === "self-initiated"
-                            ? "SELF-INITIATED"
-                            : "ILLUSTRATIVE STUDY"}
-                      </span>
-                    </div>
-                    <h3 className="display-editorial">{concept.title}</h3>
-                    <p>{concept.deck}</p>
-                  </TransitionLink>
-                </article>
-              ))}
-            </div>
-            <TransitionLink href="/concepts" className="text-link">
-              Open all dossiers <span aria-hidden="true"> </span>
-            </TransitionLink>
-            ↗
-          </div>
-        </section>
-        <section
-          id="evidence"
-          className="proof-section section-pad"
-          aria-labelledby="proof-title"
-        >
-          <div className="site-container proof-section__grid">
-            <div>
-              <p className="eyebrow">05 / Evidence standard</p>
-              <h2 id="proof-title" className="display-editorial">
-                A busy campaign is not <em>the same as a result.</em>
-              </h2>
-            </div>
-            <div className="proof-section__copy editorial-serif">
-              <p>
-                I do not confuse activity with impact. A release sent is an
-                output. A message understood is an outtake. A decision,
-                relationship or behaviour changed may be an outcome. The
-                distinction matters.
-              </p>
-              <p>
-                When I show results, I want the source, timeframe and
-                attribution method beside them. When the work is a proposal or
-                self-initiated study, I label it that way. Good communication
-                should not need borrowed proof.
-              </p>
-              <div className="proof-principles">
-                <span>01 / Outputs</span>
-                <span>02 / Outtakes</span>
-                <span>03 / Outcomes</span>
-              </div>
-            </div>
-          </div>
-        </section>
-        {featuredPost ? (
-          <section
-            id="journal"
-            className="home-writing section-pad"
-            aria-labelledby="home-writing-title"
-          >
-            <div className="site-container home-writing__grid">
-              <div>
-                <p className="eyebrow">06 / From the journal</p>
-                <h2 id="home-writing-title" className="display-editorial">
-                  Ideas worth <em>staying with.</em>
-                </h2>
-                <p className="editorial-serif">
-                  Notes on influence, reputation, media, culture and the small
-                  decisions that change how a story travels.
-                </p>
-                <TransitionLink
-                  href={`/writing/${featuredPost.slug}`}
-                  className="text-link"
-                >
-                  Read the featured essay <span aria-hidden="true"> </span>
-                </TransitionLink>
-                ↗
-              </div>
-              <article className="home-writing__feature">
-                <div className="home-writing__image">
-                  <Image
-                    src={featuredPost.coverImage}
-                    alt={featuredPost.coverAlt}
-                    fill
-                    sizes="(max-width: 760px) 90vw, 48vw"
-                  />
-                </div>
-                <p className="folio">
-                  {featuredPost.category} / {featuredPost.readingMinutes} MIN
-                  READ
-                </p>
-                <h3 className="display-editorial">{featuredPost.title}</h3>
-                <p>{featuredPost.standfirst}</p>
-              </article>
-            </div>
-          </section>
-        ) : null}
-        <section
-          id="invitation"
-          className="home-invitation section-pad"
-          aria-labelledby="home-invitation-title"
-        >
-          <div className="site-container home-invitation__inner">
-            <p className="eyebrow">07 / The invitation</p>
-            <h2 id="home-invitation-title" className="display-blackletter">
-              Have a story that deserves a better question?
-            </h2>
-            <p className="editorial-serif">
-              Tell me what is happening, what needs to change and what makes the
-              situation difficult. We can begin with the problem before deciding
-              whether it needs a campaign.
+  return (
+    <main id="main-content">
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="home-hero__masthead">
+          <span>Independent public relations</span>
+          <span>Colombo, Sri Lanka · Islandwide + remote</span>
+        </div>
+        <div className="home-hero__grid">
+          <div className="home-hero__copy">
+            <p className="eyebrow">Strategy / Reputation / Influence</p>
+            <h1 id="home-title">Make the story <em>matter.</em></h1>
+            <p className="home-hero__standfirst">
+              I help organisations decide what needs to be said, who needs to hear it,
+              and how to earn attention that lasts beyond the announcement.
             </p>
-            <div className="home-invitation__actions">
-              <TransitionLink href="/contact" className="signal-link">
-                Start a conversation <span aria-hidden="true"> </span>
-              </TransitionLink>
-              ↗<a href={`mailto:${site.email}`}>{site.email}</a>
+            <div className="hero-actions">
+              <Link className="button button--primary" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link>
+              <Link className="text-link" href="/work">Read selected stories</Link>
             </div>
           </div>
-        </section>
-      </div>
-    </HeroReveal>
+          <aside className="home-hero__editorial" aria-label="Editorial principle">
+            <span className="folio">A WORKING PRINCIPLE / 001</span>
+            <RewriteHeadline
+              level="h2"
+              label="An editorial demonstration · not client work"
+              original="A message is published."
+              rewritten="A story gives people a reason to care."
+              className="rewrite-headline--hero"
+            />
+            <p className="home-hero__note">The work begins before the first word goes out.</p>
+          </aside>
+        </div>
+        <div className="home-hero__foot">
+          <span>Public relations · Strategic communications</span>
+          <span>Scroll to explore ↓</span>
+        </div>
+      </section>
+
+      <section className="intro-section section-wrap" aria-labelledby="intro-title">
+        <div className="section-kicker"><span>01</span><span>The premise</span></div>
+        <div className="intro-section__body">
+          <h2 id="intro-title">Attention is easy to ask for. <em>Harder to deserve.</em></h2>
+          <p>
+            Public attention is shaped by access, repetition, credibility and timing.
+            The right communication does more than make an organisation visible.
+            It gives people a clear reason to understand, remember and trust what it
+            stands for. That takes judgement before it takes content.
+          </p>
+        </div>
+      </section>
+
+      <section className="work-preview section-wrap" aria-labelledby="work-title">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">02 / Selected work</p>
+            <h2 id="work-title">Ideas, given <em>a public life.</em></h2>
+          </div>
+          <Link className="text-link" href="/work">View the work archive ↗</Link>
+        </div>
+        <div className="work-preview__grid">
+          {featured.map((study, index) => (
+            <article className="work-preview-card" key={study.slug}>
+              <Link href={`/work/${study.slug}`} className="work-preview-card__link">
+                <div className="work-preview-card__visual">
+                  {study.coverImage && study.mediaClearance === "approved" ? (
+                    <Image
+                      src={study.coverImage}
+                      alt={study.coverAlt}
+                      fill
+                      sizes="(max-width: 760px) 90vw, 30vw"
+                    />
+                  ) : (
+                    <div className="editorial-placeholder" aria-label="Editorial image awaiting approval">
+                      <span>FIG. 0{index + 1}</span>
+                      <span>Image awaiting clearance</span>
+                    </div>
+                  )}
+                </div>
+                <div className="work-preview-card__meta"><span>{study.sector}</span><span>ILLUSTRATIVE STUDY</span></div>
+                <h3>{study.title}</h3>
+                <p>{study.deck}</p>
+                <span className="text-link">Read the study ↗</span>
+              </Link>
+            </article>
+          ))}
+        </div>
+        <p className="section-footnote">These are self-initiated strategic exercises, not commissioned client engagements.</p>
+      </section>
+
+      <section className="practice-section section-wrap" aria-labelledby="practice-title">
+        <div className="section-kicker"><span>03</span><span>Areas of practice</span></div>
+        <div className="section-heading">
+          <h2 id="practice-title">Different briefs. <em>One standard.</em></h2>
+          <p>Clear thinking, credible evidence and careful execution across the communications lifecycle.</p>
+        </div>
+        <div className="service-index">
+          {siteConfig.services.map((service, index) => (
+            <Link className="service-index__row" href={`/services/${service.slug}`} key={service.slug}>
+              <span className="folio">0{index + 1}</span>
+              <span className="service-index__title">{service.title}</span>
+              <span className="service-index__description">{service.description}</span>
+              <span aria-hidden="true">↗</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="point-of-view section-wrap" aria-labelledby="point-title">
+        <div className="point-of-view__heading">
+          <p className="eyebrow">04 / Point of view</p>
+          <h2 id="point-title">Good PR is not louder. <em>It is more considered.</em></h2>
+        </div>
+        <div className="point-of-view__copy">
+          <p>Start with the reality. Understand the people involved, the evidence available and the questions an audience is already asking. Then decide what deserves to be said, what needs to change and which relationships make the story useful.</p>
+          <p>Communication should never promise what an organisation is unwilling or unable to do. The story has to remain answerable to the facts.</p>
+          <Link className="text-link" href="/about">More about the approach ↗</Link>
+        </div>
+      </section>
+
+      <section className="home-contact">
+        <div className="home-contact__inner">
+          <p className="eyebrow">05 / The conversation</p>
+          <h2>Bring me the question. <em>We can find the story.</em></h2>
+          <p>Tell me what is happening, what is at stake and what you need people to understand.</p>
+          <Link className="button button--light" href="/contact">Start a conversation ↗</Link>
+          <span className="home-contact__location">{siteConfig.location.city}, {siteConfig.location.country}</span>
+        </div>
+      </section>
+    </main>
   );
 }

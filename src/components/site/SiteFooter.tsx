@@ -1,44 +1,27 @@
-import { TransitionLink } from "@/components/site/TransitionLink";
-import { site, navigation } from "@/lib/site";
-import { LocalClock } from "@/components/site/LocalClock";
-import { CurrentYear } from "@/components/site/CurrentYear";
+import Link from "next/link";
+import { siteConfig } from "@/data/site";
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="site-container">
-        <div className="site-footer__top">
-          <p className="eyebrow">The colophon / {site.location}</p>
-          <p className="site-footer__clock">
-            <LocalClock />
-          </p>
+      <div className="site-footer__top">
+        <div>
+          <p className="eyebrow">The correspondence desk</p>
+          <a className="site-footer__email" href={`mailto:${siteConfig.contact.email}`}>
+            {siteConfig.contact.email}
+          </a>
         </div>
-        <p className="site-footer__wordmark display-blackletter">
-          The Signal Edition
-        </p>
-        <div className="site-footer__bottom">
-          <div>
-            <span className="ui-label">Correspondence</span>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-          </div>
-          <nav id="contents" aria-label="Contents">
-            <span className="ui-label">Contents</span>
-            {navigation.map((item) => (
-              <TransitionLink href={item.href} key={item.href}>
-                {item.number} / {item.label}
-              </TransitionLink>
-            ))}
-          </nav>
-          <div>
-            <span className="ui-label">Elsewhere</span>
-            <a href="[LINKEDIN URL]" target="_blank" rel="noreferrer">
-              LinkedIn{" "}
-            </a>
-            ↗
-          </div>
-        </div>
-        <p className="site-footer__legal">
-          © {<CurrentYear />} {site.name}. Independent by design.
-        </p>
+        <Link className="back-to-top" href="#top">Back to top ↑</Link>
+      </div>
+      <div className="site-footer__bottom">
+        <span>© {new Date().getFullYear()} {siteConfig.identity.fullName}</span>
+        <span>Colombo, Sri Lanka · Working islandwide and remotely</span>
+        <nav aria-label="Footer navigation">
+          <Link href="/work">Work</Link>
+          <Link href="/services">Services</Link>
+          <Link href="/about">About</Link>
+          <Link href="/contact">Contact</Link>
+        </nav>
       </div>
     </footer>
   );

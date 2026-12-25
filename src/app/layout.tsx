@@ -1,67 +1,64 @@
 import type { Metadata, Viewport } from "next";
-import { blackletter, dmSans, newsreader } from "@/lib/fonts";
-import { site } from "@/lib/site";
-import "./globals.css";
-import "./editorial.css";
-
-import { JsonLd } from "@/components/seo/JsonLd";
-import { personJsonLd, professionalServiceJsonLd } from "@/lib/structured-data";
-
+import { fraunces, inter, newsreader, caveat } from "@/lib/fonts";
+import { siteConfig } from "@/data/site";
 import { SiteShell } from "@/components/site/SiteShell";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { personJsonLd, professionalServiceJsonLd, websiteJsonLd } from "@/lib/structured-data";
+import "./globals.css";
 
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+const baseUrl = new URL(siteConfig.domain);
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: baseUrl,
   title: {
-    default: `${site.name} — ${site.descriptor}`,
-    template: `%s — ${site.name}`,
+    default: "Tevin Windsor | PR Consultant Sri Lanka",
+    template: "%s | Tevin Windsor",
   },
-  description: site.description,
-  applicationName: "The Signal Edition",
-  referrer: "strict-origin-when-cross-origin",
+  description: siteConfig.description,
+  applicationName: "Tevin Windsor | PR Consultancy",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_LK",
+    siteName: "Tevin Windsor",
+    title: "Tevin Windsor | PR Consultant Sri Lanka",
+    description: siteConfig.description,
+    url: "/",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Tevin Windsor, independent PR consultant" }],
+  },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} — ${site.descriptor}`,
-    description: site.description,
+    title: "Tevin Windsor | PR Consultant Sri Lanka",
+    description: siteConfig.description,
+    images: ["/opengraph-image"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
+
 export const viewport: Viewport = {
-  themeColor: "#F3EDE3",
+  themeColor: "#FAF8F3",
   colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
 };
-const preloaderBootstrap = `
-  document.documentElement.classList.add("js");
-  try {
-  const seen = sessionStorage.getItem("signal:preloaded") === "1";
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (seen || reduced) document.documentElement.classList.add("skip-preloader");
-  } catch (_) {
-  document.documentElement.classList.add("skip-preloader");
-  }
-  `;
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${blackletter.variable} ${newsreader.variable} ${dmSans.variable}`}
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: preloaderBootstrap }} />
-      </head>
-      <body className="paper-grain">
-        <a className="skip-link" href="#main-content">
-          Skip to main content
-        </a>
-        <SiteShell>
-          <JsonLd data={[personJsonLd, professionalServiceJsonLd]} />
-          {children}
-        </SiteShell>
-        <Analytics />
-        <SpeedInsights />
+    <html lang="en-LK" className={`${fraunces.variable} ${inter.variable} ${newsreader.variable} ${caveat.variable}`}>
+      <body>
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <JsonLd data={[personJsonLd, professionalServiceJsonLd, websiteJsonLd]} />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

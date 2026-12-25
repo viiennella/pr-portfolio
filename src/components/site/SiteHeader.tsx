@@ -1,74 +1,28 @@
-"use client";
+import Link from "next/link";
 
-import { useEffect, useState } from "react";
-import { TransitionLink } from "@/components/site/TransitionLink";
-import { site } from "@/lib/site";
+const links = [
+  { href: "/work", label: "Work" },
+  { href: "/services", label: "Practice" },
+  { href: "/insights", label: "Insights" },
+  { href: "/about", label: "About" },
+];
 
 export function SiteHeader() {
-  const [hidden, setHidden] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    let lastY = window.scrollY;
-    let ticking = false;
-
-    const update = () => {
-      const currentY = window.scrollY;
-      const delta = currentY - lastY;
-
-      if (Math.abs(delta) > 7 && currentY > 120 && !menuOpen) {
-        setHidden(delta > 0);
-      } else if (currentY < 80 || menuOpen) {
-        setHidden(false);
-      }
-
-      lastY = currentY;
-      ticking = false;
-    };
-
-    const onScroll = () => {
-      if (ticking) return;
-      window.requestAnimationFrame(update);
-      ticking = true;
-    };
-
-    const onMenuOpen = () => setMenuOpen(true);
-    const onMenuClose = () => setMenuOpen(false);
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("signal:menu-open", onMenuOpen);
-    window.addEventListener("signal:menu-close", onMenuClose);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("signal:menu-open", onMenuOpen);
-      window.removeEventListener("signal:menu-close", onMenuClose);
-    };
-  }, [menuOpen]);
-
   return (
-    <header
-      className={`site-header site-container${hidden ? " is-hidden" : ""}`}
-    >
-      <TransitionLink
-        className="site-header__brand"
-        href="/"
-        aria-label={`${site.name}, front page`}
-      >
-        {site.name}
-      </TransitionLink>
-
-      <button
-        className="site-header__menu"
-        type="button"
-        aria-haspopup="dialog"
-        aria-controls="contents-dialog"
-        aria-expanded={menuOpen}
-        onClick={() => window.dispatchEvent(new Event("signal:menu-open"))}
-      >
-        Menu
-        <span aria-hidden="true">{menuOpen ? "×" : "+"}</span>
-      </button>
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link className="site-brand" href="/" aria-label="Home">
+          <span className="site-brand__mark" aria-hidden="true">T.</span>
+          <span className="site-brand__name">Tevin Windsor</span>
+          <span className="site-brand__descriptor">Independent PR consultancy</span>
+        </Link>
+        <nav className="site-nav" aria-label="Main navigation">
+          {links.map((link) => (
+            <Link href={link.href} key={link.href}>{link.label}</Link>
+          ))}
+          <Link className="site-nav__contact" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link>
+        </nav>
+      </div>
     </header>
   );
 }
