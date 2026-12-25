@@ -48,6 +48,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${blackletter.variable} ${newsreader.variable} ${dmSans.variable}`}
+      suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: preloaderBootstrap }} />
