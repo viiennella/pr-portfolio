@@ -1,27 +1,26 @@
 import type { MetadataRoute } from "next";
-import { getVisibleConcepts, getVisiblePosts } from "@/lib/content";
-import { site } from "@/lib/site";
+import { siteConfig } from "@/data/site";
+import { caseStudies } from "@/data/case-studies";
+import { services } from "@/data/services";
+import { getVisiblePosts } from "@/lib/content";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/concepts", "/writing", "/record", "/contact"];
-  const concepts = getVisibleConcepts().map((item) => `/concepts/${item.slug}`);
-  const posts = getVisiblePosts();
-  const entries = [
-    ...staticRoutes.map((path) => ({
-      path,
-      lastModified: undefined as Date | undefined,
-    })),
-    ...concepts.map((path) => ({
-      path,
-      lastModified: undefined as Date | undefined,
-    })),
-    ...posts.map((post) => ({
-      path: `/writing/${post.slug}`,
-      lastModified: new Date(post.updatedAt ?? post.publishedAt),
-    })),
+  const staticPaths = [
+    "",
+    "/work",
+    "/services",
+    "/about",
+    "/insights",
+    "/contact",
   ];
-  return entries.map(({ path, lastModified }) => ({
-    url: new URL(path, site.url).toString(),
-    ...(lastModified ? { lastModified } : {}),
+  const workPaths = caseStudies.map((study) => `/work/${study.slug}`);
+  const servicePaths = services.map((service) => `/services/${service.slug}`);
+  const insightPaths = getVisiblePosts()
+    .filter((post) => post.status === "published")
+    .map((post) => `/insights/${post.slug}`);
+
+  return [...staticPaths, ...workPaths, ...servicePaths, ...insightPaths].map((path) => ({
+    url: new URL(path, siteConfig.domain).toString(),
     changeFrequency: path === "" ? "weekly" : "monthly",
     priority: path === "" ? 1 : path === "/contact" ? 0.8 : 0.7,
   }));

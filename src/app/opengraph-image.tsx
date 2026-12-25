@@ -1,59 +1,28 @@
 import { ImageResponse } from "next/og";
-export const alt = "The Signal Edition / Independent PR consultant";
+import { siteConfig } from "@/data/site";
+
+export const alt = "Tevin Windsor, independent PR consultant in Sri Lanka";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
 export default function OpenGraphImage() {
   return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        padding: "64px",
-        background: "#F3EDE3",
-        color: "#171311",
-        border: "18px solid #E34C2D",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          fontSize: 18,
-          letterSpacing: 5,
-        }}
-      >
-        <span>THE SIGNAL EDITION</span>
-        <span>INDEPENDENT PR CONSULTANT</span>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ fontSize: 76, lineHeight: 1, fontFamily: "serif" }}>
-          Attention moves.
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, background: "#FAF8F3", color: "#1F1F1F", border: "16px solid #C8372D" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 18, letterSpacing: 4 }}>
+          <span>INDEPENDENT PR CONSULTANCY</span>
+          <span>COLOMBO / SRI LANKA</span>
         </div>
-        <div
-          style={{
-            fontSize: 76,
-            lineHeight: 1,
-            fontFamily: "serif",
-            color: "#B8321B",
-          }}
-        >
-          Reputation stays.
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ fontSize: 84, lineHeight: 1, fontFamily: "serif" }}>{siteConfig.identity.fullName}</div>
+          <div style={{ fontSize: 38, lineHeight: 1.2, color: "#C8372D", fontFamily: "serif" }}>Make the story matter.</div>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20 }}>
+          <span>PUBLIC RELATIONS / STRATEGY / REPUTATION</span>
+          <span>TEVINWINDSOR.COM</span>
         </div>
       </div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          fontSize: 20,
-        }}
-      >
-        <span>[YOUR NAME]</span>
-        <span>[YOUR-DOMAIN]</span>
-      </div>
-    </div>,
+    ),
     { ...size },
   );
 }

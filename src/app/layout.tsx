@@ -5,6 +5,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { personJsonLd, professionalServiceJsonLd, websiteJsonLd } from "@/lib/structured-data";
 import "./globals.css";
+import "./editorial-pages.css";
 
 const baseUrl = new URL(siteConfig.domain);
 
