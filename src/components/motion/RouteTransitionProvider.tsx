@@ -11,15 +11,21 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
+import { DURATION, GSAP_EASE } from "@/lib/motion";
 import { getRouteTitle } from "@/lib/route-titles";
+import { site } from "@/lib/site";
+
 type TransitionApi = {
   navigate: (href: string, replace?: boolean) => void;
   isTransitioning: boolean;
 };
+
 const TransitionContext = createContext<TransitionApi | null>(null);
+
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
 export function useRouteTransition() {
   const value = useContext(TransitionContext);
   if (!value)
@@ -28,43 +34,72 @@ export function useRouteTransition() {
     );
   return value;
 }
+
 type Pending = {
   path: string;
   title: string;
   source: "link" | "history";
   token: number;
 };
+
 export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const curtainRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
   const busyRef = useRef(false);
   const tokenRef = useRef(0);
   const pendingRef = useRef<Pending | null>(null);
   const coverPromiseRef = useRef<Promise<void>>(Promise.resolve());
   const previousPathRef = useRef(pathname);
   const [visible, setVisible] = useState(false);
-  const [title, setTitle] = useState("The Signal Edition");
+  const [title, setTitle] = useState<string>(site.name);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const cover = useCallback((nextTitle: string, duration = 1) => {
-    setTitle(nextTitle);
-    setVisible(true);
-    setIsTransitioning(true);
-    const curtain = curtainRef.current;
-    if (!curtain) return Promise.resolve();
-    gsap.killTweensOf(curtain);
-    gsap.set(curtain, { y: 0, yPercent: -100, autoAlpha: 1 });
-    return new Promise<void>((resolve) => {
-      gsap.to(curtain, {
-        yPercent: 0,
-        duration,
-        ease: "power3.inOut",
-        onComplete: resolve,
+
+  const cover = useCallback(
+    (nextTitle: string, duration: number = DURATION.curtainIn) => {
+      setTitle(nextTitle);
+      setVisible(true);
+      setIsTransitioning(true);
+      const curtain = curtainRef.current;
+      const label = titleRef.current;
+      if (!curtain) return Promise.resolve();
+      gsap.killTweensOf([curtain, label].filter(Boolean));
+      gsap.set(curtain, { yPercent: -100, autoAlpha: 1 });
+      if (label) gsap.set(label, { yPercent: 60, autoAlpha: 0 });
+
+      return new Promise<void>((resolve) => {
+        const tl = gsap.timeline({ onComplete: resolve });
+        tl.to(curtain, {
+          yPercent: 0,
+          duration,
+          ease: GSAP_EASE.curtain,
+        });
+        if (label) {
+          tl.to(
+            label,
+            {
+              yPercent: 0,
+              autoAlpha: 1,
+              duration: Math.max(0.28, duration * 0.65),
+              ease: GSAP_EASE.editorial,
+            },
+            duration * 0.35,
+          );
+        }
       });
-    });
-  }, []);
+    },
+    [],
+  );
+
   const reveal = useCallback((moveFocus: boolean) => {
     const curtain = curtainRef.current;
+    const label = titleRef.current;
+
+    const emitPageReveal = () => {
+      window.dispatchEvent(new Event("signal:page-reveal"));
+    };
+
     const finish = () => {
       if (curtain) gsap.set(curtain, { autoAlpha: 0 });
       setVisible(false);
@@ -85,17 +120,39 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         target?.focus({ preventScroll: true });
       }
     };
+
     if (!curtain || prefersReducedMotion()) {
+      emitPageReveal();
       finish();
       return;
     }
-    gsap.to(curtain, {
-      yPercent: 100,
-      duration: 1,
-      ease: "power3.inOut",
-      onComplete: finish,
-    });
+
+    const tl = gsap.timeline({ onComplete: finish });
+    if (label) {
+      tl.to(
+        label,
+        {
+          yPercent: -45,
+          autoAlpha: 0,
+          duration: 0.28,
+          ease: "power2.in",
+        },
+        0,
+      );
+    }
+    tl.to(
+      curtain,
+      {
+        yPercent: 100,
+        duration: DURATION.curtainOut,
+        ease: GSAP_EASE.curtain,
+      },
+      0.06,
+    );
+    // Start incoming page text reveals as the curtain passes the midline.
+    tl.call(emitPageReveal, [], 0.3);
   }, []);
+
   const navigate = useCallback(
     (href: string, replace = false) => {
       const url = new URL(href, window.location.href);
@@ -105,11 +162,14 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (nextPath === pathname) {
-        if (replace) router.replace(href);
-        else router.push(href);
+        if (url.hash) {
+          document.querySelector(url.hash)?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
-      if (busyRef.current) return; // Ignore rapid repeat clicks; never queue stale navigation.
+      if (busyRef.current) return;
       busyRef.current = true;
       tokenRef.current += 1;
       const token = tokenRef.current;
@@ -124,7 +184,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         coverPromiseRef.current = Promise.resolve();
         if (replace) router.replace(href);
         else router.push(href);
-        // A route chunk can still fail even though this branch has no curtain.
         window.setTimeout(() => {
           if (
             pendingRef.current?.token === token &&
@@ -148,7 +207,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         if (replace) router.replace(href);
         else router.push(href);
       });
-      // If the route fails to commit (offline / chunk error), reveal and unlock rather than trapping.
       window.setTimeout(() => {
         if (
           pendingRef.current?.token === token &&
@@ -160,6 +218,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
     },
     [cover, pathname, reveal, router],
   );
+
   useEffect(() => {
     if (pathname === previousPathRef.current) return;
     previousPathRef.current = pathname;
@@ -174,6 +233,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, [pathname, reveal]);
+
   useEffect(() => {
     const onPopState = () => {
       const nextPath = window.location.pathname;
@@ -197,8 +257,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       window.dispatchEvent(
         new CustomEvent("signal:scroll-lock", { detail: { locked: true } }),
       );
-      // A back/forward action may happen during another transition. Re-cover from the current state.
-      coverPromiseRef.current = cover(getRouteTitle(nextPath), 0.22);
+      coverPromiseRef.current = cover(getRouteTitle(nextPath), 0.34);
       void coverPromiseRef.current.then(() => {
         if (pendingRef.current?.token !== token) return;
         if (window.location.pathname === previousPathRef.current) reveal(false);
@@ -207,10 +266,12 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [cover, reveal]);
+
   const api = useMemo(
     () => ({ navigate, isTransitioning }),
     [navigate, isTransitioning],
   );
+
   return (
     <TransitionContext.Provider value={api}>
       {children}
@@ -220,12 +281,17 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         aria-hidden="true"
       >
         <span className="route-curtain__folio">
-          THE SIGNAL EDITION / MOVING THE STORY
+          {site.name} / {site.descriptor}
         </span>
-        <span className="route-curtain__title display-blackletter">
-          {title}
+        <div className="route-curtain__center">
+          <span className="route-curtain__rule" />
+          <span className="route-curtain__title" ref={titleRef}>
+            {title}
+          </span>
+        </div>
+        <span className="route-curtain__index">
+          {site.city} / Issue 01
         </span>
-        <span className="route-curtain__index">[YOUR NAME] / ISSUE 001</span>
       </div>
     </TransitionContext.Provider>
   );

@@ -1,36 +1,30 @@
 import { site } from "@/lib/site";
+
 export const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: site.name,
   url: site.url,
-  jobTitle: "Independent PR Consultant",
+  jobTitle: "Emerging PR & Strategic Communications Practitioner",
   description: site.description,
   email: `mailto:${site.email}`,
   address: {
     "@type": "PostalAddress",
-    addressLocality: "[CITY]",
+    addressLocality: site.city,
     addressCountry: "LK",
   },
-  sameAs: ["[LINKEDIN_URL]", "[APPROVED_PROFESSIONAL_PROFILE_URL]"].filter(
-    (value) => value.startsWith("https://"),
-  ),
+  sameAs: [site.linkedinUrl].filter((value) => value.startsWith("https://")),
 };
-export const professionalServiceJsonLd = {
+
+export const portfolioWebsiteJsonLd = {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: `${site.name} / Independent PR Consulting`,
+  "@type": "WebSite",
+  name: `${site.name} — ${site.descriptor}`,
   url: site.url,
   description: site.description,
-  email: `mailto:${site.email}`,
-  areaServed: ["Sri Lanka"],
-  serviceType: [
-    "Public relations strategy",
-    "Media relations",
-    "Reputation and issues communications",
-    "Thought leadership",
-    "Launch communications",
-    "Executive visibility",
-    "Cultural partnerships",
-  ],
+  author: {
+    "@type": "Person",
+    name: site.name,
+  },
+  inLanguage: "en",
 };

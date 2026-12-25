@@ -1,40 +1,43 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/site/TransitionLink";
+import { site } from "@/lib/site";
+
 export default function NotFound() {
   return (
-    <article className="lost-page" aria-labelledby="lost-title">
+    <section className="lost-page" aria-labelledby="lost-title">
       <div className="site-container lost-page__inner">
-        <p className="eyebrow">404 / Lost the narrative</p>
-        <p className="lost-page__folio">THE SIGNAL EDITION / PAGE NOT FOUND</p>
-        <h1 className="display-blackletter" id="lost-title">
-          LOST.
+        <p className="eyebrow">404 / Page not found</p>
+        <h1 className="lost-page__code" id="lost-title">
+          404.
         </h1>
         <div className="lost-page__copy">
-          <h2>This page has left the conversation.</h2>
-          <p>
-            The rest of the story is still here. Return to the front page or
-            open the contents.
+          <h2>This page has left the issue.</h2>
+          <p className="editorial-serif">
+            The rest of the portfolio is still here. Return to the cover or step
+            directly into the studies.
           </p>
           <nav className="lost-page__links" aria-label="Recovery links">
-            <Link href="/">
-              Return to the front page <span aria-hidden="true"> </span>
-            </Link>
-            ↗
-            <Link href="/concepts">
-              Open the concepts index <span aria-hidden="true"> </span>
-            </Link>
-            ↗
-            <Link href="/writing">
-              Read the journal <span aria-hidden="true"> </span>
-            </Link>
-            ↗
-            <Link href="/contact">
-              Get in touch <span aria-hidden="true"> </span>
-            </Link>
-            ↗
+            <TransitionLink href="/" className="text-link">
+              <span>Cover</span>
+              <span className="cta-arrow" aria-hidden="true">↗</span>
+            </TransitionLink>
+            <TransitionLink href="/concepts" className="text-link">
+              <span>Studies</span>
+              <span className="cta-arrow" aria-hidden="true">↗</span>
+            </TransitionLink>
+            <TransitionLink href="/writing" className="text-link">
+              <span>Journal</span>
+              <span className="cta-arrow" aria-hidden="true">↗</span>
+            </TransitionLink>
+            <TransitionLink href="/contact" className="text-link">
+              <span>Contact</span>
+              <span className="cta-arrow" aria-hidden="true">↗</span>
+            </TransitionLink>
           </nav>
         </div>
-        <p className="lost-page__signature">[YOUR NAME] / [CITY]</p>
+        <p className="folio">
+          {site.name} / {site.city}
+        </p>
       </div>
-    </article>
+    </section>
   );
 }

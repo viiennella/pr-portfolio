@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import type { Article } from "@/types/content";
 import { TransitionLink } from "@/components/site/TransitionLink";
+
 export function WritingIndex({ posts }: { posts: Article[] }) {
   const categories = useMemo(
     () => [
@@ -12,6 +13,7 @@ export function WritingIndex({ posts }: { posts: Article[] }) {
     [posts],
   );
   const [activeCategory, setActiveCategory] = useState("All");
+
   const visiblePosts = useMemo(
     () =>
       activeCategory === "All"
@@ -19,21 +21,23 @@ export function WritingIndex({ posts }: { posts: Article[] }) {
         : posts.filter((post) => post.category === activeCategory),
     [activeCategory, posts],
   );
+
   const featured =
     visiblePosts.find((post) => post.featured) ?? visiblePosts[0];
   const remaining = visiblePosts.filter((post) => post.slug !== featured?.slug);
+
   return (
-    <div className="writing-index">
+    <div>
       <div
-        className="writing-filters"
+        className="filter-tabs"
         role="group"
-        aria-label="Filter essays by category"
+        aria-label="Filter journal entries by category"
       >
         {categories.map((category) => (
           <button
             key={category}
             type="button"
-            className="writing-filter"
+            className="filter-tab"
             aria-pressed={activeCategory === category}
             onClick={() => setActiveCategory(category)}
           >
@@ -41,100 +45,96 @@ export function WritingIndex({ posts }: { posts: Article[] }) {
           </button>
         ))}
       </div>
-      {featured && (
+
+      {featured ? (
         <article className="journal-feature">
-          <TransitionLink
-            href={`/writing/${featured.slug}`}
-            className="journal-feature__image-link"
-          >
-            <div className="journal-feature__image">
-              <Image
-                src={featured.coverImage}
-                alt={featured.coverAlt}
-                fill
-                sizes="(max-width: 760px) 100vw,
-57vw"
-              />
-            </div>
-          </TransitionLink>
+          {featured.coverImage ? (
+            <TransitionLink
+              href={`/writing/${featured.slug}`}
+              className="journal-feature__image-link"
+            >
+              <div className="editorial-plate journal-feature__plate">
+                <Image
+                  src={featured.coverImage}
+                  alt={featured.coverAlt}
+                  fill
+                  sizes="(max-width: 1023px) 92vw, 560px"
+                />
+              </div>
+            </TransitionLink>
+          ) : null}
+
           <div className="journal-feature__copy">
-            <p className="eyebrow">Featured essay / {featured.category}</p>
+            <p className="eyebrow">
+              {featured.content?.length ? "Featured essay" : "Featured outline"} / {featured.category}
+            </p>
             <h2>
               <TransitionLink href={`/writing/${featured.slug}`}>
                 {featured.title}
               </TransitionLink>
             </h2>
-            <p>{featured.standfirst}</p>
+            <p className="editorial-serif">{featured.standfirst}</p>
             <div className="journal-meta">
-              {featured.readingMinutes} MIN READ <span> / </span>
-              {featured.publishedAt}
+              {featured.readingMinutes} min read · {featured.publishedAt}
             </div>
-            {featured.status === "sample" && (
+            {featured.status === "sample" ? (
               <p className="sample-disclosure">
-                Sample editorial copy / not yet published
+                {featured.content?.length
+                  ? "Essay draft / in development"
+                  : "Working outline"}
               </p>
-            )}
+            ) : null}
             <TransitionLink
               href={`/writing/${featured.slug}`}
               className="text-link"
             >
-              Read the essay <span aria-hidden="true"> </span>
+              <span>
+                {featured.content?.length ? "Read the essay" : "Open outline"}
+              </span>
+              <span className="cta-arrow" aria-hidden="true">↗</span>
             </TransitionLink>
-            ↗
           </div>
         </article>
-      )}
+      ) : null}
+
       <div className="journal-list-heading">
-        <span>THE NOTEBOOK</span>
-        <span>{String(visiblePosts.length).padStart(2, "0")} ENTRIES</span>
+        <span>The Notebook</span>
+        <span>{String(remaining.length).padStart(2, "0")} outlines &amp; notes</span>
       </div>
-      <div className="journal-list">
+
+      <div>
         {remaining.map((post, index) => (
-          <article className="journal-row" key={post.slug}>
+          <TransitionLink
+            href={`/writing/${post.slug}`}
+            className="journal-row"
+            key={post.slug}
+            aria-label={`Read ${post.title}`}
+          >
             <span className="journal-row__number">
               {String(index + 1).padStart(2, "0")}
             </span>
             <div className="journal-row__copy">
-              <p className="journal-row__category">
-                {post.category} / {post.readingMinutes} min read
+              <p className="folio">
+                {post.category} · {post.readingMinutes} min read
               </p>
-              <h3>
-                <TransitionLink href={`/writing/${post.slug}`}>
-                  {post.title}
-                </TransitionLink>
-              </h3>
-              <p>{post.standfirst}</p>
-              {post.status === "sample" && (
-                <span className="sample-disclosure">
-                  Sample / in development
-                </span>
-              )}
+              <h3>{post.title}</h3>
+              <p className="journal-row__standfirst">{post.standfirst}</p>
             </div>
-            <div className="journal-row__image">
-              <Image
-                src={post.coverImage}
-                alt={post.coverAlt}
-                fill
-                sizes="(max-width: 800px) 25vw, 180px"
-              />
-            </div>
-            <TransitionLink
-              href={`/writing/${post.slug}`}
-              className="journal-row__arrow"
-              aria-label={`Read $
-{post.title}`}
-            >
-              {" "}
-            </TransitionLink>
-            ↗
-          </article>
+            <span className="journal-row__kind">
+              {post.content?.length ? "Essay" : "Working outline"}
+            </span>
+            <span className="journal-row__arrow cta-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </TransitionLink>
         ))}
-        {!featured && (
-          <p className="journal-empty">
-            No essays in this category yet. Choose another subject to keep
+
+        {!featured ? (
+          <p className="editorial-serif" style={{ paddingBlock: "40px" }}>
+            No entries in this category yet. Choose another subject to continue
             reading.
           </p>
-        )}
+        ) : null}
       </div>
     </div>
   );

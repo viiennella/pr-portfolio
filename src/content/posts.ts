@@ -10,9 +10,9 @@ export const posts = [
     tags: ["Attention", "Trust", "Strategy"],
     publishedAt: "2026-12-23",
     readingMinutes: 5,
-    coverImage: "/images/writing/attention-cover.webp",
+    coverImage: "/images/writing/attention-cover.jpg",
     coverAlt:
-      "A printed newspaper page partly covered by a red-orange sheet, photographed in hard side light.",
+      "Folded matte ivory broadsheet sheets layered beneath a pale translucent emerald vellum sheet in directional side light.",
     featured: true,
     status: "sample",
     outline: [
@@ -21,7 +21,7 @@ export const posts = [
       "The gap between a message and behaviour",
       "What to measure instead",
     ],
-    author: "[YOUR NAME]",
+    author: "Tevin Windsor",
     content: [
       {
         type: "paragraph",
@@ -96,9 +96,8 @@ export const posts = [
     tags: ["Journalism", "Relevance", "Media strategy"],
     publishedAt: "2026-12-20",
     readingMinutes: 4,
-    coverImage: "/images/writing/journalist-cover.webp",
-    coverAlt:
-      "An annotated notebook beside a handheld audio recorder on a dark desk.",
+    coverImage: "",
+    coverAlt: "",
     status: "sample",
     outline: [
       "The distribution mindset",
@@ -106,7 +105,7 @@ export const posts = [
       "Access is not relevance",
       "Make the pitch useful",
     ],
-    author: "[YOUR NAME]",
+    author: "Tevin Windsor",
   },
   {
     slug: "a-founder-is-not-a-press-release",
@@ -117,8 +116,8 @@ export const posts = [
     tags: ["Executive visibility", "Thought leadership", "Technology"],
     publishedAt: "2026-12-17",
     readingMinutes: 6,
-    coverImage: "/images/writing/founder-cover.webp",
-    coverAlt: "A portrait in profile reflected in a glass office partition.",
+    coverImage: "",
+    coverAlt: "",
     status: "sample",
     outline: [
       "From spokesperson to interpreter",
@@ -126,7 +125,7 @@ export const posts = [
       "The discipline of saying less",
       "Build a body of thought",
     ],
-    author: "[YOUR NAME]",
+    author: "Tevin Windsor",
   },
   {
     slug: "the-quiet-work-before-a-public-apology",
@@ -137,9 +136,8 @@ export const posts = [
     tags: ["Issues", "Trust", "Accountability"],
     publishedAt: "2026-12-14",
     readingMinutes: 5,
-    coverImage: "/images/writing/apology-cover.webp",
-    coverAlt:
-      "A single folded sheet on a warm paper surface, with a pencil just outside the frame.",
+    coverImage: "",
+    coverAlt: "",
     status: "sample",
     outline: [
       "The statement as a starting point",
@@ -147,7 +145,7 @@ export const posts = [
       "Name ownership and repair",
       "The follow-through is the proof",
     ],
-    author: "[YOUR NAME]",
+    author: "Tevin Windsor",
   },
   {
     slug: "culture-is-not-a-campaign-asset",
@@ -158,9 +156,8 @@ export const posts = [
     tags: ["Partnerships", "Ethics", "Creative industries"],
     publishedAt: "2026-12-11",
     readingMinutes: 7,
-    coverImage: "/images/writing/culture-cover.webp",
-    coverAlt:
-      "A contact sheet of archival photographs and handmade posters across a studio wall.",
+    coverImage: "",
+    coverAlt: "",
     status: "sample",
     outline: [
       "The shortcut of cultural association",
@@ -168,7 +165,7 @@ export const posts = [
       "Consent, credit and value",
       "Build the relationship before the reveal",
     ],
-    author: "[YOUR NAME]",
+    author: "Tevin Windsor",
   },
   {
     slug: "timing-is-a-strategic-resource",
@@ -179,9 +176,8 @@ export const posts = [
     tags: ["Timing", "Public narrative", "Decision-making"],
     publishedAt: "2026-12-08",
     readingMinutes: 4,
-    coverImage: "/images/writing/timing-cover.webp",
-    coverAlt:
-      "A blurred figure crossing a warm-lit street while a stationary clock face remains sharp.",
+    coverImage: "",
+    coverAlt: "",
     status: "sample",
     outline: [
       "The calendar is not the context",
@@ -189,6 +185,6 @@ export const posts = [
       "Silence, speed and readiness",
       "Choose the moment you can support",
     ],
-    author: "[YOUR NAME]",
+    author: "Tevin Windsor",
   },
 ] satisfies Article[];

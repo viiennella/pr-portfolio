@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { site } from "@/lib/site"
+import { GSAP_EASE } from "@/lib/motion";
+import { site } from "@/lib/site";
 
-const SESSION_KEY = "signal:preloaded";
-const ASSET_CAP_MS = 2200; // generous enough for real plates while staying responsive
+const SESSION_KEY = "tw:preloaded";
+const ASSET_CAP_MS = 2200;
 const FAILSAFE_MS = 4200;
 
 export interface PreloaderProps {
@@ -48,6 +49,15 @@ export function Preloader({
     };
 
     let finished = false;
+    let signalledReveal = false;
+
+    const emitReveal = () => {
+      if (signalledReveal) return;
+      signalledReveal = true;
+      html.dataset.entryComplete = "true";
+      window.dispatchEvent(new Event("signal:entry-complete"));
+    };
+
     const finish = () => {
       if (finished) return;
       finished = true;
@@ -57,9 +67,8 @@ export function Preloader({
         /* storage unavailable */
       }
       html.classList.add("skip-preloader");
-      html.dataset.entryComplete = "true";
+      emitReveal();
       unlock();
-      window.dispatchEvent(new Event("signal:entry-complete"));
       onComplete?.();
       setMounted(false);
     };
@@ -83,14 +92,13 @@ export function Preloader({
       return;
     }
 
-    element.dataset.live = "true";
     html.dataset.scrollLocked = "true";
     document.body.style.overflow = "hidden";
     lock(true);
 
     const listeners = new AbortController();
-    const ctx = gsap.context(() => { }, element);
-    const isMobile = window.matchMedia("(max-width: 639px)").matches;
+    const ctx = gsap.context(() => {}, element);
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
 
     let introDone = false;
     let assetsReady = false;
@@ -100,103 +108,79 @@ export function Preloader({
       if (!introDone || !assetsReady || leaving || finished) return;
       leaving = true;
 
-      element
-        .querySelectorAll<HTMLElement>(".preloader__curtain")
-        .forEach((p) => {
-          p.dataset.seamActive = "true";
-        });
-
       ctx.add(() => {
-        // Stately cinematic exit: masked rise -> quiet ivory dissolve -> center seam -> split curtains parting
         const exitTl = gsap.timeline({ onComplete: finish });
         exitTl
           .to(
             "[data-rise]",
             {
-              yPercent: -115,
-              duration: isMobile ? 0.45 : 0.58,
+              yPercent: -112,
+              duration: isMobile ? 0.42 : 0.56,
               stagger: isMobile ? 0.04 : 0.06,
               ease: "power3.in",
             },
-            0.08,
+            0.06,
           )
           .to(
             "[data-fade], [data-progress-wrap]",
             {
               autoAlpha: 0,
-              duration: 0.36,
+              duration: 0.34,
               ease: "power2.out",
             },
-            0.1,
-          )
-          .to(
-            "[data-dissolve]",
-            {
-              opacity: 0.62,
-              duration: 0.32,
-              ease: "power2.out",
-            },
-            0.22,
+            0.08,
           )
           .to(
             "[data-stage]",
             {
               autoAlpha: 0,
-              duration: 0.28,
+              duration: 0.24,
               ease: "power2.inOut",
             },
-            0.34,
+            0.28,
           )
           .to(
             "[data-seam]",
             {
               scaleY: 1,
-              duration: 0.42,
-              ease: "expo.out",
+              duration: 0.38,
+              ease: GSAP_EASE.editorial,
             },
-            0.32,
-          )
-          .to(
-            "[data-dissolve]",
-            {
-              opacity: 0,
-              duration: 0.26,
-              ease: "power1.out",
-            },
-            0.52,
+            0.24,
           )
           .to(
             "[data-seam]",
             {
               autoAlpha: 0,
-              duration: 0.22,
+              duration: 0.2,
               ease: "power2.out",
             },
-            0.68,
+            0.58,
           )
           .to(
             "[data-curtain-left]",
             {
               xPercent: -101,
-              duration: isMobile ? 0.85 : 1.12,
-              ease: "expo.inOut",
+              duration: isMobile ? 0.78 : 1.02,
+              ease: GSAP_EASE.editorialInOut,
             },
-            0.58,
+            0.48,
           )
           .to(
             "[data-curtain-right]",
             {
               xPercent: 101,
-              duration: isMobile ? 0.85 : 1.12,
-              ease: "expo.inOut",
+              duration: isMobile ? 0.78 : 1.02,
+              ease: GSAP_EASE.editorialInOut,
             },
-            0.58,
-          );
+            0.48,
+          )
+          // Fire reveal while curtains are in their final sweep so hero text rises seamlessly underneath.
+          .call(emitReveal, [], isMobile ? 0.96 : 1.16);
       });
     };
 
     ctx.add(() => {
-      // Measured, unhurried Vogue-calibre opening beat
       gsap
         .timeline({
           onComplete: () => {
@@ -209,32 +193,32 @@ export function Preloader({
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: isMobile ? 0.65 : 0.9,
-            ease: "expo.out",
-            stagger: 0.12,
+            duration: isMobile ? 0.6 : 0.85,
+            ease: GSAP_EASE.editorial,
+            stagger: 0.1,
           },
           0,
         )
         .fromTo(
           "[data-rise]",
-          { yPercent: 115 },
+          { yPercent: 112 },
           {
             yPercent: 0,
-            duration: isMobile ? 0.85 : 1.15,
-            stagger: isMobile ? 0.1 : 0.14,
-            ease: "expo.out",
+            duration: isMobile ? 0.8 : 1.08,
+            stagger: isMobile ? 0.08 : 0.12,
+            ease: GSAP_EASE.editorial,
           },
-          0.12,
+          0.1,
         )
         .fromTo(
           "[data-accent-dash]",
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.72,
-            ease: "expo.out",
+            duration: 0.68,
+            ease: GSAP_EASE.editorial,
           },
-          0.48,
+          0.42,
         )
         .fromTo(
           "[data-fade]",
@@ -242,16 +226,16 @@ export function Preloader({
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.72,
-            stagger: 0.08,
-            ease: "power2.out",
+            duration: 0.68,
+            stagger: 0.07,
+            ease: GSAP_EASE.fine,
           },
-          0.36,
+          0.32,
         )
-        .to({}, { duration: 0.28 }); // intentional quiet breathing beat before exit
+        .to({}, { duration: 0.24 });
 
       const setLine = gsap.quickTo("[data-loader-line]", "scaleX", {
-        duration: 0.55,
+        duration: 0.5,
         ease: "power2.out",
       });
 
@@ -328,7 +312,6 @@ export function Preloader({
       window.clearTimeout(failSafeId);
       listeners.abort();
       ctx.revert();
-      delete element.dataset.live;
       skipRef.current = null;
       if (!finished) unlock();
     };
@@ -363,35 +346,30 @@ export function Preloader({
         data-curtain-right
         aria-hidden="true"
       />
-      <div className="preloader__dissolve" data-dissolve aria-hidden="true" />
-      <div className="preloader__seam" data-seam aria-hidden="true">
-        <span className="preloader__seam-accent" />
-      </div>
+      <div className="preloader__seam" data-seam aria-hidden="true" />
 
       <div className="preloader__stage" data-stage>
-        <header className="preloader__folio" aria-hidden="true">
+        <div className="preloader__folio" aria-hidden="true">
           <p className="preloader__meta" data-fade>
-            <span className="preloader__meta-long">
-              PR &amp; cultural communications
-            </span>
+            <span className="preloader__meta-long">{site.descriptor}</span>
             <span className="preloader__meta-short">Communications</span>
           </p>
           <p className="preloader__meta" data-fade>
             <span className="preloader__sky-tick" />
-            <span className="preloader__meta-city">{site.location}</span>
+            <span>{site.location}</span>
           </p>
           <span className="preloader__rule-top" data-rule-x />
-        </header>
+        </div>
 
-        <main className="preloader__center" aria-hidden="true">
+        <div className="preloader__center" aria-hidden="true">
           <div className="preloader__edition-mark" data-fade>
-            <span className="preloader__issue-num">Portfolio</span>
+            <span className="preloader__issue-num">Issue 01</span>
             <span>{site.year}</span>
           </div>
 
           <div className="preloader__masthead">
             <div className="preloader__name-top">
-              <span className="preloader__mask preloader__first">
+              <span className="preloader__mask">
                 <span data-rise>{site.firstName}</span>
               </span>
               <span className="preloader__mask preloader__last">
@@ -401,18 +379,16 @@ export function Preloader({
             <div className="preloader__sub-row">
               <span className="preloader__edition-dash" data-accent-dash />
               <span className="preloader__sub-title" data-fade>
-                Make the story matter.
+                Public relations, read closely.
               </span>
             </div>
           </div>
-        </main>
+        </div>
 
-        <footer className="preloader__foot">
+        <div className="preloader__foot">
           <span className="preloader__rule-bottom" data-rule-x aria-hidden="true" />
           <div className="preloader__foot-left" data-fade aria-hidden="true">
-            <p className="preloader__tagline">
-              Open to internships &amp; entry-level roles
-            </p>
+            <p>{site.availability}</p>
             <span className="preloader__divider-dot" />
             <span className="preloader__status-readout">
               <span>{progress.label}</span>
@@ -431,7 +407,7 @@ export function Preloader({
           >
             Skip intro
           </button>
-        </footer>
+        </div>
       </div>
 
       <div

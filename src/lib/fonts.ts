@@ -5,14 +5,14 @@ export const bodoni = Bodoni_Moda({
   subsets: ["latin"],
   weight: ["400", "500"],
   style: ["normal", "italic"],
-  variable: "--font-display",
+  variable: "--font-bodoni",
   display: "swap",
-  fallback: ["Didot", "Georgia", "serif"],
+  fallback: ["Didot", "Bodoni MT", "Georgia", "serif"],
 });
 
 export const blackletter = localFont({
   src: "../app/fonts/UnifrakturCook-Bold.ttf",
-  variable: "--font-blackletter",
+  variable: "--font-unifraktur",
   display: "swap",
   weight: "700",
   fallback: ["Georgia", "serif"],
@@ -20,7 +20,7 @@ export const blackletter = localFont({
 
 export const newsreader = localFont({
   src: "../app/fonts/Newsreader-VariableFont_opsz,wght.ttf",
-  variable: "--font-editorial",
+  variable: "--font-newsreader",
   display: "swap",
   weight: "200 800",
   fallback: ["Georgia", "serif"],
@@ -28,8 +28,8 @@ export const newsreader = localFont({
 
 export const dmSans = localFont({
   src: "../app/fonts/DMSans-VariableFont_opsz,wght.ttf",
-  variable: "--font-grotesk",
+  variable: "--font-dm-sans",
   display: "swap",
   weight: "100 1000",
-  fallback: ["Arial", "sans-serif"],
+  fallback: ["system-ui", "-apple-system", "Arial", "sans-serif"],
 });

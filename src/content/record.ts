@@ -1,24 +1,25 @@
 import type { RecordEntry } from "@/types/content";
-// These are editing placeholders, not claims about employment or qualifications.
-// Keep planned entries out of production until they are accurate and verified.
-export const recordEntries = [
+
+// Honest career-transition chronology. Zero fabricated roles or qualifications.
+// Planned placeholders appear only in local development until verified details are added.
+export const recordEntries: RecordEntry[] = [
   {
-    id: "independent-practice",
-    period: "2026–PRESENT",
-    organisation: "Independent practice",
-    role: "PR strategy and communications development",
+    id: "independent-pr-study",
+    period: "2026 — Present",
+    organisation: "Independent study · Colombo",
+    role: "Transitioning into PR & strategic communications",
     description:
-      "Self-directed portfolio development, communications study and practical work. Replace this description with specific, verifiable responsibilities and outputs before launch.",
+      "Self-directed research, writing, and six illustrative case studies exploring reputation preparedness, positioning, media relations, and cultural communications. Built to show how I think before pitching.",
     category: "independent",
     status: "in-progress",
   },
   {
-    id: "professional-experience-placeholder",
-    period: "[START YEAR]–[END YEAR / PRESENT]",
-    organisation: "[ORGANISATION NAME]",
-    role: "[YOUR ACTUAL ROLE]",
+    id: "experience-placeholder",
+    period: "[START — END]",
+    organisation: "[PRIOR ORGANISATION OR PROJECT]",
+    role: "[ROLE — ADD VERIFIED ENTRY]",
     description:
-      "Replace with the work you actually performed, the audiences or teams you supported, and the scope you can substantiate. Remove this entry if it does not apply.",
+      "Add transferable experience (writing, research, coordination, operations, or creative work) that demonstrates judgement and reliability.",
     category: "experience",
     status: "planned",
   },
@@ -26,20 +27,10 @@ export const recordEntries = [
     id: "education-placeholder",
     period: "[YEAR]",
     organisation: "[INSTITUTION]",
-    role: "[QUALIFICATION / COURSE]",
+    role: "[QUALIFICATION OR COURSE]",
     description:
-      "Add the exact qualification, institution and completion status. Do not imply a qualification was awarded if it is incomplete.",
+      "Add verified education, degree status, or relevant communications coursework.",
     category: "education",
     status: "planned",
   },
-  {
-    id: "speaking-placeholder",
-    period: "[YEAR]",
-    organisation: "[EVENT / ORGANISER]",
-    role: "[SPEAKING / PARTICIPATION ROLE]",
-    description:
-      "Add only after the organiser, programme or recording can verify the participation.",
-    category: "speaking",
-    status: "planned",
-  },
-] satisfies RecordEntry[];
+];

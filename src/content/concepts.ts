@@ -176,9 +176,9 @@ export const concepts = [
     year: "2026",
     status: "illustrative",
     services: ["Launch strategy", "Media relations", "Influencer relations"],
-    coverImage: "/images/concepts/launch-cover.webp",
+    coverImage: "/images/concepts/launch-cover.jpg",
     coverAlt:
-      "A close crop of a product prototype on a red-orange studio surface, with the label out of focus.",
+      "An unlabelled matte ivory ceramic vessel and folded natural linen swatch on a pale limestone plinth in morning light.",
     shortResult:
       "A proposed two-stage launch narrative with a post-launch evidence and community programme.",
     context:
@@ -234,9 +234,9 @@ export const concepts = [
       "Reputation strategy",
       "Executive counsel",
     ],
-    coverImage: "/images/concepts/reputation-cover.webp",
+    coverImage: "/images/concepts/reputation-cover.jpg",
     coverAlt:
-      "A tightly framed empty press room chair under a hard pool of light.",
+      "A minimalist dark wood chair beside a pale travertine table holding a closed ivory linen folder in a quiet briefing room.",
     shortResult:
       "A proposed issues protocol with decision ownership, holding language and rehearsal scenarios.",
     context:
@@ -293,9 +293,9 @@ export const concepts = [
       "Media relations",
       "Thought leadership",
     ],
-    coverImage: "/images/concepts/craft-cover.webp",
+    coverImage: "/images/concepts/craft-cover.jpg",
     coverAlt:
-      "A close-up of a craftsperson's hands working a textured material in directional light.",
+      "Handwoven natural linen and silk threads beside brass tailor shears and an emerald silk swatch on a stone table.",
     shortResult:
       "A proposed editorial vocabulary connecting technique, provenance and contemporary relevance.",
     context:

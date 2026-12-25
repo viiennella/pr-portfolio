@@ -1,7 +1,10 @@
 import { ImageResponse } from "next/og";
-export const alt = "The Signal Edition / Independent PR consultant";
+import { site } from "@/lib/site";
+
+export const alt = `${site.name} — ${site.descriptor}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
 export default function TwitterImage() {
   return new ImageResponse(
     <div
@@ -12,9 +15,9 @@ export default function TwitterImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "64px",
-        background: "#F3EDE3",
-        color: "#171311",
-        border: "18px solid #E34C2D",
+        background: "#F4F0E9",
+        color: "#171717",
+        border: "14px solid #176B50",
       }}
     >
       <div
@@ -22,36 +25,41 @@ export default function TwitterImage() {
           display: "flex",
           justifyContent: "space-between",
           fontSize: 18,
-          letterSpacing: 5,
+          letterSpacing: 4,
+          textTransform: "uppercase",
+          color: "#5D564D",
         }}
       >
-        <span>THE SIGNAL EDITION</span>
-        <span>INDEPENDENT PR CONSULTANT</span>
+        <span>{site.name}</span>
+        <span>{site.location}</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ fontSize: 76, lineHeight: 1, fontFamily: "serif" }}>
-          Attention moves.
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ fontSize: 78, lineHeight: 0.96, fontFamily: "serif" }}>
+          Public relations,
         </div>
         <div
           style={{
-            fontSize: 76,
-            lineHeight: 1,
+            fontSize: 78,
+            lineHeight: 0.96,
             fontFamily: "serif",
-            color: "#B8321B",
+            fontStyle: "italic",
+            color: "#176B50",
           }}
         >
-          Reputation stays.
+          read closely.
         </div>
       </div>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
-          fontSize: 20,
+          fontSize: 18,
+          letterSpacing: 2,
+          color: "#5D564D",
         }}
       >
-        <span>[YOUR NAME]</span>
-        <span>[YOUR-DOMAIN]</span>
+        <span>{site.descriptor}</span>
+        <span>ISSUE 01 / {site.year}</span>
       </div>
     </div>,
     { ...size },

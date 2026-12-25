@@ -1,72 +1,92 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { site } from "@/lib/site";
+
 export const metadata: Metadata = {
-  title: "The Invitation",
+  title: "Contact",
   description:
-    "Start a considered conversation about public relations, reputation, launches and strategic communications.",
+    "Start a conversation about internships, entry-level PR roles, editorial collaborations, or strategic communications.",
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: `The Invitation / ${site.name}`,
+    title: `Contact — ${site.name}`,
     description: "Bring the question. We can work out the story from there.",
-    images: [{ url: "/images/og/contact.jpg", width: 1200, height: 630 }],
   },
 };
+
 export default function ContactPage() {
   return (
-    <article className="contact-page">
-      <header className="contact-opening">
-        <div className="site-container contact-opening__inner">
-          <p className="eyebrow">The Signal Edition / Correspondence</p>
-          <h1 className="display-blackletter">Bring me the question.</h1>
-          <p className="contact-opening__deck">
-            The announcement is rarely the whole story. Tell me what is
-            happening, what is at stake and what you need people to understand.
-          </p>
-          <p className="contact-opening__folio">
-            OPEN FOR SELECT CONVERSATIONS / [CITY] + REMOTE
-          </p>
-        </div>
-      </header>
-      <section
-        className="site-container contact-main"
-        aria-label="Contact details and enquiry form"
-      >
-        <aside className="contact-aside">
-          <p className="eyebrow">A direct line</p>
-          <h2>Good work begins with a useful conversation.</h2>
-          <a className="contact-email" href={`mailto:${site.email}`}>
-            {site.email}
-          </a>
-          <p className="contact-response">
-            I usually reply within [TWO BUSINESS DAYS]. If there is a real
-            deadline, tell me what it is and why it matters.
-          </p>
-          <div className="contact-status">
-            <span className="status-dot" aria-hidden="true" />
-            <span>Availability / [UPDATE THIS STATUS BEFORE LAUNCH]</span>
+    <EditorialReveal immediate className="editorial-page">
+      <div className="site-container">
+        <header className="page-opening">
+          <div className="folio-line" data-reveal-fade data-reveal-hero>
+            <span>{site.name}</span>
+            <span>Contact / 05</span>
+            <span>{site.city} + Remote</span>
           </div>
-          <nav className="contact-socials" aria-label="Professional profiles">
-            <a href="[LINKEDIN_URL]" target="_blank" rel="noreferrer">
-              LinkedIn{" "}
+          <p className="eyebrow" data-reveal-fade data-reveal-hero>
+            05 / Correspondence
+          </p>
+          <h1 className="page-opening__title">
+            <span className="line-mask">
+              <span data-reveal-line data-reveal-hero>
+                Bring the <em>question.</em>
+              </span>
+            </span>
+          </h1>
+          <p className="page-opening__deck" data-reveal-fade data-reveal-hero>
+            Whether you are hiring for an internship or junior role, exploring a
+            research collaboration, or simply want to trade notes on
+            communications — I would be glad to hear from you.
+          </p>
+        </header>
+
+        <section
+          className="contact-main"
+          aria-label="Contact details and enquiry form"
+        >
+          <aside className="contact-aside" data-reveal-fade data-reveal-hero>
+            <p className="eyebrow">Direct line</p>
+            <h2>Good work starts with an honest conversation.</h2>
+            <a className="contact-email" href={`mailto:${site.email}`}>
+              {site.email}
             </a>
-            ↗
-            <a href="[OTHER_PROFILE_URL]" target="_blank" rel="noreferrer">
-              [OTHER PROFILE]{" "}
+            <p className="contact-response">
+              I read and reply to every note personally. If there is a role
+              deadline or timing context, mention it directly.
+            </p>
+            <div className="contact-status">
+              <span className="status-dot" aria-hidden="true" />
+              <span>{site.availability}</span>
+            </div>
+            {site.linkedinUrl.startsWith("https://") ? (
+              <a
+                className="text-link"
+                href={site.linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>LinkedIn</span>
+                <span className="cta-arrow" aria-hidden="true">↗</span>
+              </a>
+            ) : null}
+            <a
+              className="text-link"
+              href="/files/TevinWijeratne_CV-1.pdf"
+              download
+            >
+              <span>Download CV</span>
+              <span aria-hidden="true">↓</span>
             </a>
-            ↗
-          </nav>
-        </aside>
-        <div className="contact-form-panel">
-          <ContactForm
-            turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
-          />
-        </div>
-      </section>
-      <div className="site-container contact-bottomline">
-        <span className="folio">THE SIGNAL EDITION / CONTACT</span>
-        <span className="folio">[CITY], SRI LANKA / WORKING WORLDWIDE</span>
+          </aside>
+
+          <div className="contact-form-panel" data-reveal-fade>
+            <ContactForm
+              turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+            />
+          </div>
+        </section>
       </div>
-    </article>
+    </EditorialReveal>
   );
 }

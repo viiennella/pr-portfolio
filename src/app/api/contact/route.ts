@@ -221,39 +221,36 @@ export async function POST(request: Request) {
   const safeSubjectName = data.name.replace(/[\r\n]+/g, " ").slice(0, 80);
   const interest = data.interest.replaceAll("-", " ");
   const timeline = data.timeline?.replaceAll("-", " ") || "Not supplied";
-  const budget = data.budget?.replaceAll("-", " ") || "Not supplied";
 
   try {
     const { error } = await resend.emails.send({
       from,
       to: [to],
       replyTo: data.email,
-      subject: `Portfolio enquiry / ${safeSubjectName}`,
+      subject: `Portfolio note / ${safeSubjectName}`,
       text: [
         `Name: ${data.name}`,
         `Email: ${data.email}`,
-        `Company: ${data.company || "Not supplied"}`,
-        `Interest: ${interest}`,
-        `Timeline: ${timeline}`,
-        `Budget: ${budget}`,
+        `Organisation: ${data.company || "Not supplied"}`,
+        `Topic: ${interest}`,
+        `Timing: ${timeline}`,
         "",
         data.message,
         "",
-        `Request reference: ${requestId}`,
+        `Reference: ${requestId}`,
       ].join("\n"),
       html: `
-        <div style="font-family:Arial,sans-serif;line-height:1.6;color:#171311;max-width:640px">
-          <p style="color:#B8321B;font-size:12px;letter-spacing:.12em;text-transform:uppercase">The Signal Edition / New enquiry</p>
-          <h1 style="font-size:28px;line-height:1.15">A new brief has arrived.</h1>
+        <div style="font-family:Arial,sans-serif;line-height:1.6;color:#171717;max-width:640px">
+          <p style="color:#176B50;font-size:12px;letter-spacing:.14em;text-transform:uppercase">Tevin Windsor / New note</p>
+          <h1 style="font-size:28px;line-height:1.15;font-weight:400">A new message has arrived.</h1>
           <p><strong>Name:</strong> ${safeName}<br>
           <strong>Email:</strong> ${safeEmail}<br>
-          <strong>Company:</strong> ${safeCompany}<br>
-          <strong>Area:</strong> ${escapeHtml(interest)}<br>
-          <strong>Timeline:</strong> ${escapeHtml(timeline)}<br>
-          <strong>Budget:</strong> ${escapeHtml(budget)}</p>
-          <hr style="border:0;border-top:1px solid #D2C7B9;margin:24px 0">
+          <strong>Organisation:</strong> ${safeCompany}<br>
+          <strong>Topic:</strong> ${escapeHtml(interest)}<br>
+          <strong>Timing:</strong> ${escapeHtml(timeline)}</p>
+          <hr style="border:0;border-top:1px solid #E1DDD5;margin:24px 0">
           <p>${safeMessage}</p>
-          <p style="color:#6C6258;font-size:12px">Reference: ${requestId}</p>
+          <p style="color:#5D564D;font-size:12px">Reference: ${requestId}</p>
         </div>
       `,
     });

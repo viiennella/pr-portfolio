@@ -1,231 +1,449 @@
 import Image from "next/image";
-import { HeroReveal } from "@/components/motion/HeroReveal";
-import { AttentionEdit } from "@/components/home/AttentionEdit";
+import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { TransitionLink } from "@/components/site/TransitionLink";
 import { getVisibleConcepts, getVisiblePosts } from "@/lib/content";
-import { site } from "@/lib/site";
-
+import { focusPillars, site } from "@/lib/site";
 
 export default function HomePage() {
   const concepts = getVisibleConcepts();
   const posts = getVisiblePosts();
-  const featuredConcepts = concepts.slice(0, 3);
+
+  // Feature studies aligned to the user's priority order: C (Reputation) > B (Positioning) > A (Culture)
+  const leadStudy =
+    concepts.find((c) => c.slug === "the-answer-before-the-question") ??
+    concepts[0];
+  const sideStudyA =
+    concepts.find((c) => c.slug === "the-founder-is-not-the-story") ??
+    concepts[1];
+  const sideStudyB =
+    concepts.find((c) => c.slug === "culture-is-not-a-campaign-prop") ??
+    concepts[2];
+
   const featuredPost = posts.find((post) => post.featured) ?? posts[0];
+  const outlinePosts = posts
+    .filter((post) => post.slug !== featuredPost?.slug)
+    .slice(0, 3);
+
   return (
-    <HeroReveal>
-      <div className="home-page">
-        <section
-          id="section-cover"
-          className="home-hero site-container"
-          aria-labelledby="home-title"
-        >
-          <div className="home-hero__copy">
-            <p className="eyebrow">
-              Independent PR consultant / {site.location}
-            </p>
-            <h1
-              id="home-title"
-              className="home-hero__title display-blackletter"
-            >
-              <span className="home-hero__line-mask">
-                <span data-hero-line>Make the</span>
+    <EditorialReveal immediate className="home-page">
+      {/* 01 / COVER */}
+      <section
+        id="section-cover"
+        className="home-cover"
+        aria-labelledby="home-title"
+      >
+        <div className="site-container home-cover__folio folio" data-reveal-fade data-reveal-hero>
+          <span>{site.descriptor}</span>
+          <span>{site.location}</span>
+          <span>Issue 01 / {site.year}</span>
+          <span className="hairline" data-reveal-rule data-reveal-hero aria-hidden="true" />
+        </div>
+
+        <div className="site-container home-cover__headline-wrap">
+          <h1 id="home-title" className="home-cover__title">
+            <span className="line-mask">
+              <span data-reveal-line data-reveal-hero>Public relations,</span>
+            </span>
+            <span className="line-mask">
+              <span data-reveal-line data-reveal-hero>
+                <em>read closely.</em>
               </span>
-              <span className="home-hero__line-mask">
-                <span data-hero-line>story matter.</span>
-              </span>
-            </h1>
-            <p className="home-hero__standfirst editorial-serif">
-              I build the framing, relationships and timing that help good ideas
-              earn attention, and give that attention somewhere credible to
-              land.
+            </span>
+          </h1>
+        </div>
+
+        <div className="site-container home-cover__lower">
+          <div className="home-cover__copy" data-reveal-fade data-reveal-hero>
+            <p className="home-cover__standfirst">
+              An emerging communications portfolio built in Colombo. I study
+              reputation, positioning, and cultural narratives — assembling
+              rigorous thinking before asking for a seat in the room.
             </p>
-            <p className="home-hero__folio folio">
-              Strategy / Media / Reputation / 001
-            </p>
+            <div className="home-cover__actions">
+              <TransitionLink href="/concepts" className="cta-primary">
+                <span>Explore the studies</span>
+                <span className="cta-arrow" aria-hidden="true">↗</span>
+              </TransitionLink>
+              <TransitionLink href="/record" className="text-link">
+                <span>Curriculum &amp; CV</span>
+                <span className="cta-arrow" aria-hidden="true">↗</span>
+              </TransitionLink>
+            </div>
           </div>
-          <figure className="home-hero__portrait">
-            <div className="home-hero__image-frame" data-hero-image-frame>
+
+          <figure className="home-cover__plate-col">
+            <div
+              className="editorial-plate home-cover__plate"
+              data-reveal-plate
+              data-reveal-hero
+            >
               <Image
-                src="/images/hero/portrait.avif"
-                alt="[YOUR NAME], independent public relations consultant, in an editorial portrait."
+                src="/images/hero/cover-editorial.jpg"
+                alt="Sculptural folded ivory editorial paper beside a glass prism casting cool sky-blue light across travertine stone."
                 fill
                 priority
-                sizes="(max-width: 760px) 88vw, 42vw"
-                className="home-hero__image"
-                data-hero-image
+                sizes="(max-width: 767px) 240px, 280px"
               />
             </div>
-            <figcaption className="caption">
-              01 / [YOUR NAME], [CITY] / Photograph: [PHOTOGRAPHER]
+            <figcaption className="home-cover__plate-caption" data-reveal-fade data-reveal-hero>
+              <span>FIG. 01</span>
+              <span>Issue Study / Light &amp; Paper</span>
             </figcaption>
           </figure>
-          <div className="home-hero__index folio" aria-hidden="true">
-            THE SIGNAL EDITION / ISSUE 001{" "}
-            <span>SCROLL TO OPEN THE ISSUE ↓</span>
-          </div>
-        </section>
-        <section
-          id="section-pov"
-          className="section-band pov-band"
-          aria-labelledby="pov-title"
-        >
-          <div className="site-container pov-grid">
-            <p className="eyebrow" data-scroll-reveal>
+        </div>
+      </section>
+
+      {/* 02 / POINT OF VIEW */}
+      <section
+        id="section-pov"
+        className="home-pov"
+        aria-labelledby="pov-title"
+      >
+        <div className="site-container home-pov__grid">
+          <div className="home-pov__rail">
+            <p className="eyebrow" data-reveal-fade>
               02 / Point of View
             </p>
-
-            <div data-scroll-reveal>
-              <h2 id="pov-title" className="pov-title">
-                Attention is easy to ask for. <em>Harder to deserve.</em>
-              </h2>
-              <p className="pov-copy">
-                Good publicity rarely starts with shouting louder. It starts
-                with reading closely, understanding what matters to an editor
-                or audience, and shaping an honest narrative around the work.
-                As I look for my first role or internship in Colombo, I am
-                building a body of writing and self-initiated studies that
-                show how I think before I pitch.
-              </p>
-              <div className="pov-note">
-                <span>Fashion &amp; Couture</span>
-                <span>·</span>
-                <span>Architecture &amp; Design</span>
-                <span>·</span>
-                <span>Culture &amp; Editorial Press</span>
+            <figure className="home-pov__portrait">
+              <div className="editorial-plate home-pov__portrait-frame" data-reveal-plate>
+                <Image
+                  src="/images/hero/portrait.avif"
+                  alt="Editorial portrait of Tevin Windsor."
+                  fill
+                  sizes="(max-width: 767px) 250px, 250px"
+                />
               </div>
-            </div>
+              <figcaption className="caption" data-reveal-fade>
+                {site.name} / {site.city}
+              </figcaption>
+            </figure>
           </div>
-        </section>
-        <section id="section-method">
 
-          <AttentionEdit />
-        </section>
+          <div className="home-pov__body">
+            <h2 id="pov-title" className="home-pov__title">
+              <span className="line-mask">
+                <span data-reveal-line>Attention is easy to ask for.</span>
+              </span>
+              <span className="line-mask">
+                <span data-reveal-line>
+                  <em>Harder to deserve.</em>
+                </span>
+              </span>
+            </h2>
 
-        <section
-          id="section-studies"
-          className="home-concepts section-pad"
-          aria-labelledby="home-concepts-title"
-        >
-          <div className="site-container">
-            <div className="section-heading section-heading--split">
-              <div>
-                <p className="eyebrow">04 / Selected dossiers</p>
-                <h2 id="home-concepts-title" className="display-editorial">
-                  A point of view, <em>put to work.</em>
-                </h2>
-              </div>
-              <p className="section-heading__deck editorial-serif">
-                These studies show how I approach a brief, find the editorial
-                opening and build a route from idea to public understanding.
-              </p>
-            </div>
-            <div className="home-concepts__grid">
-              {featuredConcepts.map((concept) => (
-                <article className="home-concept-card" key={concept.slug}>
-                  <TransitionLink
-                    href={`/concepts/${concept.slug}`}
-                    className="home-concept-card__link"
-                  >
-                    <div className="home-concept-card__image">
-                      <Image
-                        src={concept.coverImage}
-                        alt={concept.coverAlt}
-                        fill
-                        sizes="(max-width: 760px) 90vw, 30vw"
-                      />
-                    </div>
-                    <div className="home-concept-card__meta folio">
-                      <span>
-                        {concept.number} / {concept.sector}
-                      </span>
-                      <span>
-                        {concept.status === "verified"
-                          ? "VERIFIED WORK"
-                          : concept.status === "self-initiated"
-                            ? "SELF-INITIATED"
-                            : "ILLUSTRATIVE STUDY"}
-                      </span>
-                    </div>
-                    <h3 className="display-editorial">{concept.title}</h3>
-                    <p>{concept.deck}</p>
-                  </TransitionLink>
-                </article>
+            <p className="home-pov__lead" data-reveal-fade>
+              I am deliberately moving into public relations and strategic
+              communications without pretending to have a decade of agency
+              credits behind me. Instead, this portfolio shows the judgement I
+              bring to a brief: reading closely, questioning easy claims, and
+              building arguments that can hold up after the headline fades.
+            </p>
+
+            <div className="focus-index" aria-label="Core areas of focus">
+              {focusPillars.map((pillar) => (
+                <div className="focus-index__row" key={pillar.number} data-reveal-fade>
+                  <span className="focus-index__num">{pillar.number}</span>
+                  <span
+                    className={`focus-index__tick focus-index__tick--${pillar.accent}`}
+                    aria-hidden="true"
+                  />
+                  <h3 className="focus-index__title">{pillar.title}</h3>
+                  <p className="focus-index__summary">{pillar.summary}</p>
+                </div>
               ))}
             </div>
-            <TransitionLink href="/concepts" className="text-link">
-              Open all dossiers <span aria-hidden="true"> ↗ </span>
-            </TransitionLink>
-
           </div>
-        </section>
+        </div>
+      </section>
 
-        {featuredPost ? (
-          <section
-            id="section-writing"
-            className="home-writing section-pad"
-            aria-labelledby="home-writing-title"
-          >
-            <div className="site-container home-writing__grid">
-              <div>
-                <p className="eyebrow">06 / From the journal</p>
-                <h2 id="home-writing-title" className="display-editorial">
-                  Ideas worth <em>staying with.</em>
-                </h2>
-                <p className="editorial-serif">
-                  Notes on influence, reputation, media, culture and the small
-                  decisions that change how a story travels.
+      {/* 03 / SELECTED STUDIES */}
+      <section
+        id="section-studies"
+        className="home-studies"
+        aria-labelledby="home-studies-title"
+      >
+        <div className="site-container">
+          <div className="section-heading">
+            <div className="section-heading__left">
+              <p className="eyebrow" data-reveal-fade>
+                03 / Selected Studies
+              </p>
+              <h2 id="home-studies-title" className="section-heading__title">
+                <span className="line-mask">
+                  <span data-reveal-line>A point of view,</span>
+                </span>
+                <span className="line-mask">
+                  <span data-reveal-line>
+                    <em>put to work.</em>
+                  </span>
+                </span>
+              </h2>
+            </div>
+            <div className="section-heading__right" data-reveal-fade>
+              <p className="section-heading__deck">
+                Self-initiated strategic exercises ordered across reputation,
+                positioning, and cultural partnerships. Illustrative work — not
+                commissioned client campaigns.
+              </p>
+            </div>
+          </div>
+
+          <div className="studies-showcase">
+            {leadStudy ? (
+              <article className="study-card study-card--lead">
+                <TransitionLink
+                  href={`/concepts/${leadStudy.slug}`}
+                  className="study-card__link"
+                >
+                  <div className="editorial-plate study-card__plate" data-reveal-plate>
+                    <Image
+                      src={leadStudy.coverImage}
+                      alt={leadStudy.coverAlt}
+                      fill
+                      sizes="(max-width: 1023px) 92vw, 56vw"
+                    />
+                  </div>
+                  <div className="study-card__meta">
+                    <span>
+                      {leadStudy.number} / {leadStudy.sector}
+                    </span>
+                    <span>Illustrative study</span>
+                  </div>
+                  <div className="study-card__title-row">
+                    <h3 className="study-card__title">{leadStudy.title}</h3>
+                    <span className="cta-arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p className="study-card__deck">{leadStudy.deck}</p>
+                </TransitionLink>
+              </article>
+            ) : null}
+
+            {sideStudyA ? (
+              <article className="study-card study-card--side-a">
+                <TransitionLink
+                  href={`/concepts/${sideStudyA.slug}`}
+                  className="study-card__link"
+                >
+                  <div className="editorial-plate study-card__plate" data-reveal-plate>
+                    <Image
+                      src={sideStudyA.coverImage}
+                      alt={sideStudyA.coverAlt}
+                      fill
+                      sizes="(max-width: 767px) 92vw, 30vw"
+                    />
+                  </div>
+                  <div className="study-card__meta">
+                    <span>
+                      {sideStudyA.number} / {sideStudyA.sector}
+                    </span>
+                    <span>Illustrative</span>
+                  </div>
+                  <div className="study-card__title-row">
+                    <h3 className="study-card__title">{sideStudyA.title}</h3>
+                    <span className="cta-arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p className="study-card__deck">{sideStudyA.deck}</p>
+                </TransitionLink>
+              </article>
+            ) : null}
+
+            {sideStudyB ? (
+              <article className="study-card study-card--side-b">
+                <TransitionLink
+                  href={`/concepts/${sideStudyB.slug}`}
+                  className="study-card__link"
+                >
+                  <div className="editorial-plate study-card__plate" data-reveal-plate>
+                    <Image
+                      src={sideStudyB.coverImage}
+                      alt={sideStudyB.coverAlt}
+                      fill
+                      sizes="(max-width: 767px) 92vw, 44vw"
+                    />
+                  </div>
+                  <div className="study-card__meta">
+                    <span>
+                      {sideStudyB.number} / {sideStudyB.sector}
+                    </span>
+                    <span>Illustrative study</span>
+                  </div>
+                  <div className="study-card__title-row">
+                    <h3 className="study-card__title">{sideStudyB.title}</h3>
+                    <span className="cta-arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p className="study-card__deck">{sideStudyB.deck}</p>
+                </TransitionLink>
+              </article>
+            ) : null}
+          </div>
+
+          <div className="home-studies__footer" data-reveal-fade>
+            <p className="home-studies__note">
+              Every dossier clearly separates strategic intent from measured
+              outcomes. No fabricated metrics or client endorsements.
+            </p>
+            <TransitionLink href="/concepts" className="cta-primary">
+              <span>Explore all six studies</span>
+              <span className="cta-arrow" aria-hidden="true">↗</span>
+            </TransitionLink>
+          </div>
+        </div>
+      </section>
+
+      {/* 04 / FROM THE JOURNAL */}
+      {featuredPost ? (
+        <section
+          id="section-journal"
+          className="home-journal"
+          aria-labelledby="home-journal-title"
+        >
+          <div className="site-container">
+            <div className="section-heading">
+              <div className="section-heading__left">
+                <p className="eyebrow" data-reveal-fade>
+                  04 / From the Journal
                 </p>
+                <h2 id="home-journal-title" className="section-heading__title">
+                  <span className="line-mask">
+                    <span data-reveal-line>Ideas worth</span>
+                  </span>
+                  <span className="line-mask">
+                    <span data-reveal-line>
+                      <em>staying with.</em>
+                    </span>
+                  </span>
+                </h2>
+              </div>
+              <div className="section-heading__right" data-reveal-fade>
+                <p className="section-heading__deck">
+                  Essays and working outlines on reputation, journalism,
+                  leadership, and cultural context.
+                </p>
+              </div>
+            </div>
+
+            <div className="home-journal__grid">
+              <article className="home-journal__feature">
                 <TransitionLink
                   href={`/writing/${featuredPost.slug}`}
-                  className="text-link"
+                  className="home-journal__feature-link"
                 >
-                  Read the featured essay <span aria-hidden="true"> </span>
+                  {featuredPost.coverImage ? (
+                    <div className="editorial-plate home-journal__plate" data-reveal-plate>
+                      <Image
+                        src={featuredPost.coverImage}
+                        alt={featuredPost.coverAlt}
+                        fill
+                        sizes="(max-width: 767px) 92vw, 520px"
+                      />
+                    </div>
+                  ) : null}
+                  <p className="folio">
+                    {featuredPost.category} / {featuredPost.readingMinutes} min read
+                  </p>
+                  <h3 className="home-journal__feature-title">
+                    {featuredPost.title}
+                  </h3>
+                  <p className="section-heading__deck">
+                    {featuredPost.standfirst}
+                  </p>
+                  <span className="text-link">
+                    <span>Read the essay</span>
+                    <span className="cta-arrow" aria-hidden="true">↗</span>
+                  </span>
                 </TransitionLink>
-                ↗
-              </div>
-              <article className="home-writing__feature">
-                <div className="home-writing__image">
-                  <Image
-                    src={featuredPost.coverImage}
-                    alt={featuredPost.coverAlt}
-                    fill
-                    sizes="(max-width: 760px) 90vw, 48vw"
-                  />
-                </div>
-                <p className="folio">
-                  {featuredPost.category} / {featuredPost.readingMinutes} MIN
-                  READ
-                </p>
-                <h3 className="display-editorial">{featuredPost.title}</h3>
-                <p>{featuredPost.standfirst}</p>
               </article>
-            </div>
-          </section>
-        ) : null}
-        <section
-          id="section-contact"
-          className="home-invitation section-pad"
-          aria-labelledby="home-invitation-title"
-        >
-          <div className="site-container home-invitation__inner">
-            <p className="eyebrow">07 / The invitation</p>
-            <h2 id="home-invitation-title" className="display-blackletter">
-              Have a story that deserves a better question?
-            </h2>
-            <p className="editorial-serif">
-              Tell me what is happening, what needs to change and what makes the
-              situation difficult. We can begin with the problem before deciding
-              whether it needs a campaign.
-            </p>
-            <div className="home-invitation__actions">
-              <TransitionLink href="/contact" className="signal-link">
-                Start a conversation <span aria-hidden="true"> </span>
-              </TransitionLink>
-              ↗<a href={`mailto:${site.email}`}>{site.email}</a>
+
+              <div className="home-journal__notebook">
+                <div className="home-journal__notebook-head folio">
+                  <span>Working outlines</span>
+                  <span>Notebook</span>
+                </div>
+                {outlinePosts.map((post, idx) => (
+                  <TransitionLink
+                    key={post.slug}
+                    href={`/writing/${post.slug}`}
+                    className="home-journal__row"
+                  >
+                    <span className="home-journal__row-num">
+                      {String(idx + 2).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <span className="folio">{post.category} / Outline</span>
+                      <span className="home-journal__row-title">
+                        {post.title}
+                      </span>
+                    </div>
+                    <span className="cta-arrow" aria-hidden="true">↗</span>
+                  </TransitionLink>
+                ))}
+                <TransitionLink
+                  href="/writing"
+                  className="text-link home-journal__cta"
+                >
+                  <span>Open the journal</span>
+                  <span className="cta-arrow" aria-hidden="true">↗</span>
+                </TransitionLink>
+              </div>
             </div>
           </div>
         </section>
-      </div>
-    </HeroReveal>
+      ) : null}
+
+      {/* 05 / THE INVITATION */}
+      <section
+        id="section-contact"
+        className="home-invitation"
+        aria-labelledby="home-invitation-title"
+      >
+        <div className="site-container home-invitation__inner">
+          <div className="home-invitation__main">
+            <p className="eyebrow" data-reveal-fade>
+              05 / The Invitation
+            </p>
+            <h2 id="home-invitation-title" className="home-invitation__title">
+              <span className="line-mask">
+                <span data-reveal-line>Have a conversation</span>
+              </span>
+              <span className="line-mask">
+                <span data-reveal-line>
+                  <em>worth starting?</em>
+                </span>
+              </span>
+            </h2>
+            <p className="home-invitation__deck" data-reveal-fade>
+              I am open to internships, entry-level roles, and thoughtful
+              editorial collaborations in Colombo or remotely. Write directly
+              or send a short note through the desk.
+            </p>
+          </div>
+
+          <div className="home-invitation__actions" data-reveal-fade>
+            <TransitionLink
+              href="/contact"
+              className="cta-primary cta-primary--on-dark"
+            >
+              <span>Get in touch</span>
+              <span className="cta-arrow" aria-hidden="true">↗</span>
+            </TransitionLink>
+            <a
+              className="text-link text-link--on-dark"
+              href={`mailto:${site.email}`}
+            >
+              <span>{site.email}</span>
+              <span className="cta-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a
+              className="text-link text-link--on-dark"
+              href="/files/TevinWijeratne_CV-1.pdf"
+              download
+            >
+              <span>Download CV</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </EditorialReveal>
   );
 }

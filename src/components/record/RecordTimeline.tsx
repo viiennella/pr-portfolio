@@ -3,20 +3,26 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
+import { TransitionLink } from "@/components/site/TransitionLink";
 import type { RecordEntry } from "@/types/content";
+
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
+
 type Props = { entries: RecordEntry[] };
+
 const chapterLabel: Record<RecordEntry["category"], string> = {
   experience: "Experience",
   education: "Education",
   speaking: "Speaking",
   recognition: "Recognition",
-  independent: "Independent work",
+  independent: "Independent study",
 };
+
 export function RecordTimeline({ entries }: Props) {
   const root = useRef<HTMLElement>(null);
+
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -33,8 +39,8 @@ export function RecordTimeline({ entries }: Props) {
             ease: "none",
             scrollTrigger: {
               trigger: root.current,
-              start: "top 78%",
-              end: "bottom 82%",
+              start: "top 80%",
+              end: "bottom 80%",
               scrub: 0.45,
               invalidateOnRefresh: true,
             },
@@ -45,11 +51,12 @@ export function RecordTimeline({ entries }: Props) {
     },
     { scope: root, dependencies: [entries.length], revertOnUpdate: true },
   );
+
   return (
     <section
       className="record-timeline"
       ref={root}
-      aria-label="Experience and education chronology"
+      aria-label="Experience, study, and independent work chronology"
     >
       <svg
         className="record-line"
@@ -60,19 +67,19 @@ export function RecordTimeline({ entries }: Props) {
         <path className="record-line__track" d="M4 0 V1000" />
         <path className="record-line__path" d="M4 0 V1000" />
       </svg>
+
       {entries.length === 0 ? (
-        <div className="record-empty">
-          <p className="eyebrow">The record / Under review</p>
+        <div className="brief-received">
+          <p className="eyebrow">Chronology / In progress</p>
           <h2>A record should be precise.</h2>
           <p>
-            This chronology is being assembled from verified experience,
-            education and independent work. It will be updated as entries are
+            Verified experience and education entries are added only once
             confirmed.
           </p>
-          <a className="text-link" href="/contact">
-            Request a conversation{" "}
-          </a>
-          ↗
+          <TransitionLink className="text-link" href="/contact">
+            <span>Request a conversation</span>
+            <span className="cta-arrow" aria-hidden="true">↗</span>
+          </TransitionLink>
         </div>
       ) : (
         <ol className="record-list">
@@ -85,14 +92,20 @@ export function RecordTimeline({ entries }: Props) {
                 <span>{entry.period}</span>
               </div>
               <div className="record-entry__body">
-                <p className="eyebrow">{chapterLabel[entry.category]}</p>
+                <p className="eyebrow">
+                  {chapterLabel[entry.category]}
+                  {entry.status === "planned" ? " · Editable placeholder" : ""}
+                </p>
                 <h3>{entry.role}</h3>
                 <p className="record-entry__organisation">
                   {entry.organisation}
                 </p>
-                <details className="record-entry__details">
+                <details
+                  className="record-entry__details"
+                  open={index === 0}
+                >
                   <summary>
-                    Read the entry <span aria-hidden="true">＋</span>
+                    Read note <span aria-hidden="true">+</span>
                   </summary>
                   <p>{entry.description}</p>
                 </details>

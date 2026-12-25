@@ -1,41 +1,36 @@
 "use client";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { track } from "@vercel/analytics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { contactSchema, type ContactInput } from "@/lib/validation/contact";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
+
 type Props = { turnstileSiteKey: string };
 type FormStatus = "idle" | "success" | "error";
+
 const interestOptions = [
-  ["media-relations", "Media relations"],
-  ["thought-leadership", "Thought leadership"],
-  ["reputation", "Reputation and issues"],
-  ["launches", "Launch strategy"],
-  ["executive-visibility", "Executive visibility"],
-  ["cultural-partnerships", "Cultural partnerships"],
+  ["internship-role", "Internship or entry-level role"],
+  ["editorial-collaboration", "Editorial or research collaboration"],
+  ["research-conversation", "Introductory conversation"],
+  ["project-enquiry", "Select project enquiry"],
   ["other", "Something else"],
 ] as const;
+
 const timelineOptions = [
   ["asap", "As soon as possible"],
   ["within-one-month", "Within one month"],
   ["one-to-three-months", "One to three months"],
-  ["exploring", "Still exploring"],
+  ["exploring", "Just exploring"],
 ] as const;
-const budgetOptions = [
-  ["under-2500", "Under [CURRENCY] 2,500"],
-  ["2500-to-5000", "[CURRENCY] 2,500–5,000"],
-  ["5000-to-10000", "[CURRENCY] 5,000–10,000"],
-  ["over-10000", "Above [CURRENCY] 10,000"],
-  ["not-sure", "Not sure yet"],
-] as const;
+
 export function ContactForm({ turnstileSiteKey }: Props) {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [serverMessage, setServerMessage] = useState("");
   const [token, setToken] = useState("");
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
+
   const {
     register,
     handleSubmit,
@@ -48,14 +43,14 @@ export function ContactForm({ turnstileSiteKey }: Props) {
       name: "",
       email: "",
       company: "",
-      interest: "media-relations",
-      timeline: undefined,
-      budget: undefined,
+      interest: "internship-role",
+      timeline: "",
       message: "",
       website: "",
       turnstileToken: "",
     },
   });
+
   const acceptToken = useCallback(
     (value: string) => {
       setToken(value);
@@ -63,13 +58,16 @@ export function ContactForm({ turnstileSiteKey }: Props) {
     },
     [setValue],
   );
+
   const clearToken = useCallback(() => {
     setToken("");
     setValue("turnstileToken", "", { shouldValidate: true });
   }, [setValue]);
+
   useEffect(() => {
     if (status === "success") successHeadingRef.current?.focus();
   }, [status]);
+
   async function submit(values: ContactInput) {
     setStatus("idle");
     setServerMessage("");
@@ -82,30 +80,28 @@ export function ContactForm({ turnstileSiteKey }: Props) {
       const result = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         message?: string;
-        requestId?: string;
       };
       if (!response.ok || !result.ok) {
         throw new Error(
-          result.message || "The brief could not be sent. Please try again.",
+          result.message || "The note could not be sent. Please try again.",
         );
       }
       setStatus("success");
       reset();
       setToken("");
-      track("contact_submit_success", { interest: values.interest });
     } catch (error) {
       setStatus("error");
       setServerMessage(
         error instanceof Error
           ? error.message
-          : "The brief could not be sent. Please try again or email me directly.",
+          : "The note could not be sent. Please try again or email me directly.",
       );
       setToken("");
       setValue("turnstileToken", "", { shouldValidate: true });
       setTurnstileResetKey((value) => value + 1);
-      track("contact_submit_error");
     }
   }
+
   if (status === "success") {
     return (
       <section
@@ -116,38 +112,38 @@ export function ContactForm({ turnstileSiteKey }: Props) {
       >
         <p className="eyebrow">Correspondence / Received</p>
         <h2 ref={successHeadingRef} id="brief-received-title" tabIndex={-1}>
-          The first page is in.
+          Your note is in.
         </h2>
         <p>
-          Thank you for the context. Your brief has been delivered to my inbox.
-          I usually reply within [TWO BUSINESS DAYS]. If the matter is
-          time-sensitive, say so in your message or contact me directly.
-        </p>
-        <p className="brief-received__folio">
-          REFERENCE SAVED / THE NEXT MOVE IS MINE
+          Thank you for writing. I read every message personally and will reply
+          as soon as I can.
         </p>
         <button
           type="button"
           className="text-link"
           onClick={() => setStatus("idle")}
         >
-          Send another brief <span aria-hidden="true"> </span>↗
+          <span>Send another note</span>
+          <span className="cta-arrow" aria-hidden="true">↗</span>
         </button>
       </section>
     );
   }
+
   return (
     <form className="contact-form" noValidate onSubmit={handleSubmit(submit)}>
       <div className="contact-form__topline">
-        <span className="eyebrow">The correspondence desk</span>
-        <span className="folio">FORM 01 / PRIVATE ENQUIRY</span>
+        <span className="eyebrow">Correspondence desk</span>
+        <span className="folio">Form 01 / Direct note</span>
       </div>
-      {status === "error" && (
+
+      {status === "error" ? (
         <div className="form-alert" role="alert" tabIndex={-1}>
-          <strong>The brief has not been sent.</strong>
+          <strong>The note has not been sent.</strong>
           <span>{serverMessage}</span>
         </div>
-      )}
+      ) : null}
+
       <div className="form-grid">
         <div className="field">
           <label htmlFor="contact-name">
@@ -160,12 +156,13 @@ export function ContactForm({ turnstileSiteKey }: Props) {
             aria-describedby={errors.name ? "contact-name-error" : undefined}
             {...register("name")}
           />
-          {errors.name && (
+          {errors.name ? (
             <p className="field-error" id="contact-name-error">
               {errors.name.message}
             </p>
-          )}
+          ) : null}
         </div>
+
         <div className="field">
           <label htmlFor="contact-email">
             Email address <span aria-hidden="true">*</span>
@@ -179,25 +176,16 @@ export function ContactForm({ turnstileSiteKey }: Props) {
             aria-describedby={errors.email ? "contact-email-error" : undefined}
             {...register("email")}
           />
-          {errors.email && (
+          {errors.email ? (
             <p className="field-error" id="contact-email-error">
               {errors.email.message}
             </p>
-          )}
+          ) : null}
         </div>
-        <div className="field field--wide">
-          <label htmlFor="contact-company">
-            Organisation <span className="optional">OPTIONAL</span>
-          </label>
-          <input
-            id="contact-company"
-            autoComplete="organization"
-            {...register("company")}
-          />
-        </div>
-        <div className="field field--wide">
+
+        <div className="field">
           <label htmlFor="contact-interest">
-            What would you like to discuss? <span aria-hidden="true">*</span>
+            Topic <span aria-hidden="true">*</span>
           </label>
           <select
             id="contact-interest"
@@ -213,15 +201,16 @@ export function ContactForm({ turnstileSiteKey }: Props) {
               </option>
             ))}
           </select>
-          {errors.interest && (
+          {errors.interest ? (
             <p className="field-error" id="contact-interest-error">
               {errors.interest.message}
             </p>
-          )}
+          ) : null}
         </div>
+
         <div className="field">
           <label htmlFor="contact-timeline">
-            Timing <span className="optional">OPTIONAL</span>
+            Timing <span className="optional">Optional</span>
           </label>
           <select id="contact-timeline" {...register("timeline")}>
             <option value="">Select a timeframe</option>
@@ -232,28 +221,27 @@ export function ContactForm({ turnstileSiteKey }: Props) {
             ))}
           </select>
         </div>
-        <div className="field">
-          <label htmlFor="contact-budget">
-            Indicative budget <span className="optional">OPTIONAL</span>
+
+        <div className="field field--wide">
+          <label htmlFor="contact-company">
+            Organisation <span className="optional">Optional</span>
           </label>
-          <select id="contact-budget" {...register("budget")}>
-            <option value="">Prefer not to say</option>
-            {budgetOptions.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <input
+            id="contact-company"
+            autoComplete="organization"
+            {...register("company")}
+          />
         </div>
+
         <div className="field field--wide">
           <label htmlFor="contact-message">
             A little context <span aria-hidden="true">*</span>
           </label>
           <textarea
             id="contact-message"
-            rows={7}
+            rows={6}
             maxLength={4000}
-            placeholder="What is happening, what needs to change, and what would a useful outcome look like?"
+            placeholder="Share a quick note about the role, conversation, or question you have in mind."
             aria-invalid={!!errors.message}
             aria-describedby={
               errors.message
@@ -263,17 +251,18 @@ export function ContactForm({ turnstileSiteKey }: Props) {
             {...register("message")}
           />
           <p className="field-hint" id="contact-message-hint">
-            Please do not include confidential personal information or sensitive
-            crisis details in this public form.
+            Please avoid sending confidential or sensitive personal details via
+            this public form.
           </p>
-          {errors.message && (
+          {errors.message ? (
             <p className="field-error" id="contact-message-error">
               {errors.message.message}
             </p>
-          )}
+          ) : null}
         </div>
       </div>
-      {/* Honeypot: positioned outside the visible layout and removed from keyboard navigation. */}
+
+      {/* Honeypot */}
       <div className="form-honeypot" aria-hidden="true">
         <label htmlFor="contact-website">Leave this field empty</label>
         <input
@@ -283,6 +272,7 @@ export function ContactForm({ turnstileSiteKey }: Props) {
           {...register("website")}
         />
       </div>
+
       <div className="form-submit-row">
         <div>
           <TurnstileWidget
@@ -291,22 +281,23 @@ export function ContactForm({ turnstileSiteKey }: Props) {
             onExpire={clearToken}
             resetKey={turnstileResetKey}
           />
-          {errors.turnstileToken && (
+          {errors.turnstileToken ? (
             <p className="field-error">{errors.turnstileToken.message}</p>
-          )}
+          ) : null}
         </div>
+
         <button
-          className="submit-brief"
+          className="cta-primary"
           type="submit"
           disabled={isSubmitting || !token}
         >
-          <span>{isSubmitting ? "Sending the brief…" : "Send the brief"}</span>
-          <span aria-hidden="true"> </span>↗
+          <span>{isSubmitting ? "Sending…" : "Send note"}</span>
+          <span className="cta-arrow" aria-hidden="true">↗</span>
         </button>
       </div>
+
       <p className="form-privacy">
-        Your details are used only to respond to this enquiry. They are not
-        added to a mailing list.
+        Your details are used only to respond to your message.
       </p>
     </form>
   );
