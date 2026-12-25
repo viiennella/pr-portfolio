@@ -49,15 +49,11 @@ type Pending = {
 /**
  * Editorial Aperture Turn — Slow, Cinematic Couture Page Transition (~1.44s)
  *
- * Phase 1 (0.00s -> 0.62s):
- *   Outgoing page gently recedes in depth while a deep ink silk veil rises
- *   smoothly via clip-path. The destination numeral and Bodoni italic title
- *   glide cleanly into the quiet dark frame.
- *
- * Phase 2 (after route commit, ~0.68s):
- *   The title lifts softly out as the ink veil parts upward ahead of a thin
- *   warm ivory paper edge, revealing the incoming page settling smoothly into
- *   place as hero typography rises seamlessly underneath.
+ * Uses a deterministic three-state dataset phase on <html>:
+ *   "covering"  -> veil is closing / route is committing (incoming heroes may prime safely)
+ *   "revealing" -> veil is opening and signal:page-reveal has dispatched (heroes must reveal immediately)
+ *   (unset)     -> idle
+ * This eliminates the race where a late-mounted hero waited forever for a missed reveal event.
  */
 export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -130,7 +126,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
           );
         }
 
-        // Warm ivory leading edge rises briefly ahead of matte ink curtain
         tl.to(
           ivory,
           {
@@ -151,7 +146,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
           0.07,
         );
 
-        // Poised destination mark settles gently into the dark aperture
         if (numeral) {
           tl.to(
             numeral,
@@ -176,7 +170,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
             duration * 0.62,
           );
         }
-        // Subtle stillness beat so the destination registers with calm authority
         tl.to({}, { duration: 0.14 });
       });
     },
@@ -192,6 +185,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       const shell = document.querySelector<HTMLElement>("#main-content");
 
       const emitPageReveal = () => {
+        document.documentElement.dataset.routeTransition = "revealing";
         window.dispatchEvent(new Event("signal:page-reveal"));
       };
 
@@ -210,6 +204,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         window.dispatchEvent(
           new CustomEvent("signal:scroll-lock", { detail: { locked: false } }),
         );
+        window.dispatchEvent(new Event("signal:route-transition-done"));
         window.dispatchEvent(new Event("signal:layout-refresh"));
         if (moveFocus) {
           const main = document.querySelector<HTMLElement>("#main-content");
@@ -247,7 +242,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
 
       const tl = gsap.timeline({ onComplete: finish });
 
-      // Lift chapter typography cleanly before parting the veil
       if (numeral) {
         tl.to(
           numeral,
@@ -273,7 +267,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         );
       }
 
-      // Ink curtain parts upward first, trailing a quiet warm ivory edge behind it
       tl.to(
         ink,
         {
@@ -308,7 +301,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         );
       }
 
-      // Hero typography begins rising smoothly right as the aperture unveils it
       tl.call(emitPageReveal, [], 0.34);
     },
     [],
@@ -359,7 +351,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         }, 3800);
         return;
       }
-      document.documentElement.dataset.routeTransition = "true";
+      document.documentElement.dataset.routeTransition = "covering";
       window.dispatchEvent(new Event("signal:menu-handoff"));
       document.documentElement.dataset.scrollLocked = "true";
       window.dispatchEvent(
@@ -417,7 +409,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         coverPromiseRef.current = Promise.resolve();
         return;
       }
-      document.documentElement.dataset.routeTransition = "true";
+      document.documentElement.dataset.routeTransition = "covering";
       window.dispatchEvent(new Event("signal:menu-handoff"));
       document.documentElement.dataset.scrollLocked = "true";
       window.dispatchEvent(

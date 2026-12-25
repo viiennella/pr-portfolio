@@ -17,7 +17,7 @@ export const GSAP_EASE = {
 export const DURATION = {
   micro: 0.28,
   reveal: 0.96,
-  plate: 1.08,
+  plate: 1.04,
   rule: 0.86,
   fade: 0.76,
   curtainIn: 0.62,
@@ -25,81 +25,72 @@ export const DURATION = {
   /** Cinematic Aperture Turn (~1.44s total deliberate editorial rhythm) */
   transitionCover: 0.62,
   transitionReveal: 0.68,
+  /** EditorialDock deliberate hide/reveal rhythm */
+  dockHide: 0.72,
+  dockReveal: 0.78,
   stagger: 0.06,
-} as const;
-
-/**
- * Dual-boundary ScrollTrigger hysteresis shared across all pages.
- * - Plays cleanly when an element enters the viewport from either direction.
- * - Resets only after leaving well outside the viewport so content never flickers.
- * - Separates clip/opacity reveal ownership cleanly from CSS image hover transforms.
- */
-export const SCROLL_HYSTERESIS = {
-  playStart: "top 92%",
-  playEnd: "bottom 4%",
-  resetStart: "top 104%",
-  resetEnd: "bottom -8%",
 } as const;
 
 export type ReplayConfig = {
   fromVars: gsap.TweenVars;
   toVars: gsap.TweenVars;
+  /** Optional resting clean styles applied on completion (e.g. clipPath: "none") to keep GPU layers crisp */
+  restVars?: gsap.TweenVars;
   /** Skip setting initial hidden state when hero entry timeline owns first play */
   deferInitialSet?: boolean;
 };
 
+/**
+ * Single-trigger flicker-free ScrollTrigger replay engine shared across all pages.
+ * - Tracks `isRevealed` state so refreshes and small scroll reversals NEVER restart or flash.
+ * - Resets strictly when the element is genuinely off-screen (> 36px past top or bottom edge).
+ * - Applies `restVars` (e.g. clipPath: "none") once settled so hovering images never flicker.
+ */
 export function createReplayTrigger(
   el: HTMLElement,
-  { fromVars, toVars, deferInitialSet = false }: ReplayConfig,
+  { fromVars, toVars, restVars, deferInitialSet = false }: ReplayConfig,
 ) {
+  let isRevealed = deferInitialSet;
+  let activeTween: gsap.core.Tween | null = null;
+
   if (!deferInitialSet) {
     gsap.set(el, fromVars);
   }
 
-  let hasLeft = false;
-  let activeTween: gsap.core.Tween | null = null;
+  const isGenuinelyOffScreen = () => {
+    const rect = el.getBoundingClientRect();
+    return rect.bottom <= -36 || rect.top >= window.innerHeight + 36;
+  };
 
   const play = () => {
-    hasLeft = false;
+    if (isRevealed && !activeTween) return;
+    isRevealed = true;
     activeTween?.kill();
     activeTween = gsap.fromTo(el, fromVars, {
       ...toVars,
       overwrite: "auto",
       onComplete: () => {
         activeTween = null;
+        if (restVars) gsap.set(el, restVars);
       },
     });
   };
 
   const reset = () => {
-    hasLeft = true;
+    if (!isGenuinelyOffScreen()) return;
+    isRevealed = false;
     activeTween?.kill();
     activeTween = null;
     gsap.set(el, fromVars);
   };
 
-  const playTrigger = ScrollTrigger.create({
+  const trigger = ScrollTrigger.create({
     trigger: el,
-    start: SCROLL_HYSTERESIS.playStart,
-    end: SCROLL_HYSTERESIS.playEnd,
+    start: "top 92%",
+    end: "bottom -6%",
     invalidateOnRefresh: true,
-    onEnter: () => {
-      if (!deferInitialSet || hasLeft) {
-        if (hasLeft || !activeTween) play();
-      }
-    },
-    onEnterBack: () => {
-      if (!deferInitialSet || hasLeft) {
-        if (hasLeft || !activeTween) play();
-      }
-    },
-  });
-
-  const resetTrigger = ScrollTrigger.create({
-    trigger: el,
-    start: SCROLL_HYSTERESIS.resetStart,
-    end: SCROLL_HYSTERESIS.resetEnd,
-    invalidateOnRefresh: true,
+    onEnter: play,
+    onEnterBack: play,
     onLeave: reset,
     onLeaveBack: reset,
   });
@@ -107,8 +98,7 @@ export function createReplayTrigger(
   if (!deferInitialSet) {
     const rect = el.getBoundingClientRect();
     const inView =
-      rect.top < window.innerHeight * 0.92 &&
-      rect.bottom > window.innerHeight * 0.04;
+      rect.top < window.innerHeight * 0.94 && rect.bottom > -12;
     if (inView) {
       play();
     }
@@ -116,8 +106,7 @@ export function createReplayTrigger(
 
   return () => {
     activeTween?.kill();
-    playTrigger.kill();
-    resetTrigger.kill();
+    trigger.kill();
   };
 }
 

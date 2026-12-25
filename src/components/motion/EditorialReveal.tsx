@@ -1,5 +1,6 @@
 "use client";
 import { useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -10,17 +11,17 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 type Props = {
   children: ReactNode;
   className?: string;
-  /** When true, hero opening waits cleanly for preloader entry-complete or route transition page-reveal */
+  /** When true, hero opening coordinates with preloader entry-complete or route transition */
   immediate?: boolean;
 };
 
 /**
  * Unified editorial reveal scope used across every route.
- * - Immediately primes [data-reveal-hero] elements into their hidden start state before
- *   the preloader or page transition opens so there is zero flash-then-snap glitch.
- * - Plates animate clip-path ONLY (never scale) so CSS image hover zooms never fight GSAP.
- * - Every element — including homepage hero and inner page headings — replays cleanly
- *   via dual-boundary off-screen hysteresis in both scroll directions.
+ * - Keyed on `pathname` inside useGSAP so route re-entry (including back/forward or
+ *   Next.js router cache restoration) never retains stale opacity:0 or clipped styles.
+ * - Primes heroes ONLY when actively waiting for preloader exit or route transition
+ *   `covering` phase; if `revealing` or idle, plays immediately so hero text can NEVER vanish.
+ * - Plates clear `clipPath: "none"` upon resting so Chromium GPU layers never flicker on scroll/hover.
  */
 export function EditorialReveal({
   children,
@@ -28,6 +29,7 @@ export function EditorialReveal({
   immediate = false,
 }: Props) {
   const scopeRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useGSAP(
     () => {
@@ -45,10 +47,10 @@ export function EditorialReveal({
             duration: DURATION.rule,
             ease: GSAP_EASE.editorial,
           },
+          restVars: { scaleX: 1 },
         };
 
         const lineSpec = {
-          // Generous yPercent clears expanded glyph-safe descender padding on italic Bodoni Moda
           fromVars: { yPercent: 128, autoAlpha: 0 },
           toVars: {
             yPercent: 0,
@@ -56,16 +58,18 @@ export function EditorialReveal({
             duration: DURATION.reveal,
             ease: GSAP_EASE.editorial,
           },
+          restVars: { yPercent: 0, autoAlpha: 1 },
         };
 
         const plateSpec = {
-          // Clip-path ONLY on outer plate so child <img> hover transforms never compete with GSAP
-          fromVars: { clipPath: "inset(12% 0% 0% 0%)" },
+          fromVars: { clipPath: "inset(10% 0% 0% 0%)" },
           toVars: {
             clipPath: "inset(0% 0% 0% 0%)",
             duration: DURATION.plate,
             ease: GSAP_EASE.editorialInOut,
           },
+          // Clear clipPath once revealed so resting GPU image layer stays crisp & flicker-free
+          restVars: { clipPath: "none" },
         };
 
         const fadeSpec = {
@@ -76,6 +80,7 @@ export function EditorialReveal({
             duration: DURATION.fade,
             ease: GSAP_EASE.fine,
           },
+          restVars: { y: 0, autoAlpha: 1 },
         };
 
         const heroRules = scope.querySelectorAll<HTMLElement>(
@@ -91,7 +96,25 @@ export function EditorialReveal({
           "[data-reveal-plate][data-reveal-hero]",
         );
 
+        let heroPlayed = false;
         let heroReplayBound = false;
+        let heroTl: gsap.core.Timeline | null = null;
+
+        const restoreHeroesVisible = () => {
+          if (heroLines.length) {
+            gsap.set(heroLines, { clearProps: "transform,opacity,visibility" });
+          }
+          if (heroFades.length) {
+            gsap.set(heroFades, { clearProps: "transform,opacity,visibility" });
+          }
+          if (heroPlates.length) {
+            gsap.set(heroPlates, { clearProps: "clipPath" });
+          }
+          if (heroRules.length) {
+            gsap.set(heroRules, { clearProps: "transform" });
+          }
+        };
+
         const bindHeroReplay = () => {
           if (heroReplayBound) return;
           heroReplayBound = true;
@@ -125,28 +148,22 @@ export function EditorialReveal({
         };
 
         const playImmediate = () => {
-          const tl = gsap.timeline({
+          if (heroPlayed) return;
+          heroPlayed = true;
+          heroTl?.kill();
+          primeHeroes();
+
+          heroTl = gsap.timeline({
             defaults: { overwrite: "auto" },
             onComplete: () => {
-              // Ensure clean resting inline styles and hand off ownership to replay triggers
-              if (heroLines.length) {
-                gsap.set(heroLines, { yPercent: 0, autoAlpha: 1 });
-              }
-              if (heroFades.length) {
-                gsap.set(heroFades, { y: 0, autoAlpha: 1 });
-              }
-              if (heroPlates.length) {
-                gsap.set(heroPlates, { clipPath: "inset(0% 0% 0% 0%)" });
-              }
-              if (heroRules.length) {
-                gsap.set(heroRules, { scaleX: 1 });
-              }
+              heroTl = null;
+              restoreHeroesVisible();
               bindHeroReplay();
             },
           });
 
           if (heroRules.length) {
-            tl.to(
+            heroTl.to(
               heroRules,
               {
                 ...ruleSpec.toVars,
@@ -156,7 +173,7 @@ export function EditorialReveal({
             );
           }
           if (heroLines.length) {
-            tl.to(
+            heroTl.to(
               heroLines,
               {
                 ...lineSpec.toVars,
@@ -166,7 +183,7 @@ export function EditorialReveal({
             );
           }
           if (heroFades.length) {
-            tl.to(
+            heroTl.to(
               heroFades,
               {
                 ...fadeSpec.toVars,
@@ -176,7 +193,7 @@ export function EditorialReveal({
             );
           }
           if (heroPlates.length) {
-            tl.to(
+            heroTl.to(
               heroPlates,
               {
                 ...plateSpec.toVars,
@@ -201,21 +218,24 @@ export function EditorialReveal({
           const isPreloaderDone =
             document.documentElement.dataset.entryComplete === "true" ||
             document.documentElement.classList.contains("skip-preloader");
-          const isTransitioning =
-            document.documentElement.dataset.routeTransition === "true";
+          const transitionPhase =
+            document.documentElement.dataset.routeTransition;
 
-          // ALWAYS prime heroes into their clean initial hidden state immediately so they
-          // never flash fully visible behind the preloader or parting transition veil.
-          primeHeroes();
-
-          if (isTransitioning) {
+          if (transitionPhase === "covering") {
+            // Safe to prime: transition veil is covering the viewport and WILL emit page-reveal
+            primeHeroes();
             onReady = () => playImmediate();
             window.addEventListener("signal:page-reveal", onReady, {
               once: true,
             });
-          } else if (isPreloaderDone) {
+            window.addEventListener("signal:route-transition-done", onReady, {
+              once: true,
+            });
+          } else if (isPreloaderDone || transitionPhase === "revealing") {
+            // Play immediately on fresh load after preloader, route revisit, or mid-reveal mount
             playImmediate();
           } else {
+            primeHeroes();
             onReady = () => playImmediate();
             window.addEventListener("signal:entry-complete", onReady, {
               once: true,
@@ -253,18 +273,22 @@ export function EditorialReveal({
         window.addEventListener("signal:layout-refresh", onRefresh);
 
         return () => {
+          heroTl?.kill();
           cleanups.forEach((fn) => fn());
           window.removeEventListener("signal:layout-refresh", onRefresh);
           if (onReady) {
             window.removeEventListener("signal:entry-complete", onReady);
             window.removeEventListener("signal:page-reveal", onReady);
+            window.removeEventListener("signal:route-transition-done", onReady);
           }
+          // Guarantee content never stays stuck hidden if scope unmounts mid-animation
+          restoreHeroesVisible();
         };
       });
 
       return () => media.revert();
     },
-    { scope: scopeRef },
+    { scope: scopeRef, dependencies: [pathname] },
   );
 
   return (

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import gsap from "gsap";
 import { TransitionLink } from "@/components/site/TransitionLink";
-import { HOME_SECTIONS } from "@/lib/motion";
+import { DURATION, HOME_SECTIONS } from "@/lib/motion";
 import { getRouteTitle } from "@/lib/route-titles";
 
 function getRouteIndex(pathname: string) {
@@ -26,11 +27,66 @@ function getContextualBack(pathname: string): { href: string; label: string } {
 export function EditorialDock() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const tweenRef = useRef<gsap.core.Tween | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [hiddenPath, setHiddenPath] = useState<string | null>(null);
-  const lastYRef = useRef(0);
-  const pauseTimerRef = useRef<number | null>(null);
+  const [footerHiddenPath, setFooterHiddenPath] = useState<string | null>(null);
 
+  // Observe actual footer boundary accounting for the dock's vertical band (~76px from bottom)
+  useEffect(() => {
+    const footer = document.querySelector<HTMLElement>("footer.site-footer");
+    if (!footer) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setFooterHiddenPath(entry.isIntersecting ? pathname : null);
+      },
+      {
+        root: null,
+        rootMargin: "0px 0px -76px 0px",
+        threshold: 0,
+      },
+    );
+
+    io.observe(footer);
+    return () => io.disconnect();
+  }, [pathname]);
+
+  const hidden = footerHiddenPath === pathname;
+
+  // Deliberate, silky GSAP hide/reveal motion (~0.72s hide / ~0.78s reveal)
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    tweenRef.current?.kill();
+
+    if (reduced) {
+      gsap.set(el, { y: hidden ? 44 : 0, autoAlpha: hidden ? 0 : 1 });
+      return;
+    }
+
+    tweenRef.current = gsap.to(el, {
+      y: hidden ? 44 : 0,
+      autoAlpha: hidden ? 0 : 1,
+      duration: hidden ? DURATION.dockHide : DURATION.dockReveal,
+      ease: hidden ? "power2.inOut" : "power3.out",
+      overwrite: "auto",
+      onComplete: () => {
+        tweenRef.current = null;
+      },
+    });
+
+    return () => {
+      tweenRef.current?.kill();
+    };
+  }, [hidden]);
+
+  // Track active homepage section
   useEffect(() => {
     if (!isHome) return;
     const elements = HOME_SECTIONS.map((s) =>
@@ -55,63 +111,22 @@ export function EditorialDock() {
     return () => io.disconnect();
   }, [isHome]);
 
-  useEffect(() => {
-    lastYRef.current = window.scrollY;
-    let ticking = false;
-
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const delta = y - lastYRef.current;
-        const maxScroll =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const footer = document.querySelector<HTMLElement>("footer.site-footer");
-        const inFooter = footer
-          ? y + window.innerHeight >= footer.offsetTop + 40
-          : false;
-        const atBottom = maxScroll > 0 && y >= maxScroll - 80;
-
-        // Keep navigation reliably visible at top, throughout the entire footer,
-        // and when scrolling upward or pausing. Never hide prematurely inside footer.
-        if (y < 90 || inFooter || atBottom) {
-          setHiddenPath(null);
-        } else if (delta > 10) {
-          setHiddenPath(pathname);
-        } else if (delta < -6) {
-          setHiddenPath(null);
-        }
-
-        lastYRef.current = y;
-        if (pauseTimerRef.current) window.clearTimeout(pauseTimerRef.current);
-        pauseTimerRef.current = window.setTimeout(() => {
-          setHiddenPath(null);
-        }, 620);
-
-        ticking = false;
-      });
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (pauseTimerRef.current) window.clearTimeout(pauseTimerRef.current);
-    };
-  }, [pathname]);
-
   const current = isHome
     ? HOME_SECTIONS[activeIdx]
     : { number: getRouteIndex(pathname), label: getRouteTitle(pathname) };
   const progress = isHome ? (activeIdx + 1) / HOME_SECTIONS.length : 1;
   const backLink = getContextualBack(pathname);
-  const hidden = hiddenPath === pathname;
 
   return (
-    <div className={`editorial-dock-wrap${hidden ? " is-tucked" : ""}`}>
+    <div
+      ref={wrapRef}
+      className={`editorial-dock-wrap${hidden ? " is-tucked" : ""}`}
+      aria-hidden={hidden ? true : undefined}
+    >
       <nav
         className="editorial-dock"
         aria-label="Section navigation"
+        aria-hidden={hidden ? true : undefined}
       >
         <span
           className="editorial-dock__progress"
@@ -137,6 +152,7 @@ export function EditorialDock() {
               <button
                 key={s.id}
                 type="button"
+                tabIndex={hidden ? -1 : undefined}
                 className={`editorial-dock__step${idx === activeIdx ? " is-active" : ""}`}
                 onClick={() =>
                   document
@@ -153,6 +169,7 @@ export function EditorialDock() {
         ) : (
           <TransitionLink
             href={backLink.href}
+            tabIndex={hidden ? -1 : undefined}
             className="editorial-dock__route-back"
           >
             ← {backLink.label}
@@ -161,6 +178,7 @@ export function EditorialDock() {
 
         <button
           type="button"
+          tabIndex={hidden ? -1 : undefined}
           className="editorial-dock__menu-btn"
           onClick={() => window.dispatchEvent(new Event("signal:menu-open"))}
         >

@@ -387,15 +387,13 @@ html[data-scroll-locked="true"] {
   border-bottom-color: var(--accent-sky);
 }
 
-/* Editorial sharp image plate — GPU-isolated clip reveal + independent hover transform */
+/* Editorial sharp image plate — clean clip-path reveal + independent hover transform */
 .editorial-plate {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   background: var(--paper-soft);
   border: 1px solid rgba(23, 23, 23, 0.06);
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
 
 .editorial-plate::after {
@@ -411,10 +409,8 @@ html[data-scroll-locked="true"] {
 
 .editorial-plate img {
   object-fit: cover;
-  transform: translate3d(0, 0, 0) scale(1);
-  backface-visibility: hidden;
+  transform: scale(1);
   transition: transform 0.95s var(--ease-editorial);
-  will-change: transform;
 }
 
 /* Unified hover & keyboard focus treatment for ALL hero, portrait, dossier, article & card plates */
@@ -883,16 +879,11 @@ html.skip-preloader .preloader {
   justify-content: center;
   padding-inline: 16px;
   pointer-events: none;
-  transform: translateY(0);
-  opacity: 1;
-  transition:
-    transform 0.48s var(--ease-editorial),
-    opacity 0.36s var(--ease-fine);
+  will-change: transform, opacity;
 }
 
-.editorial-dock-wrap.is-tucked {
-  transform: translateY(140%);
-  opacity: 0;
+.editorial-dock-wrap.is-tucked .editorial-dock {
+  pointer-events: none;
 }
 
 .editorial-dock {
@@ -1363,8 +1354,7 @@ html.skip-preloader .preloader {
 .site-footer {
   background: var(--ink);
   color: var(--paper);
-  /* Extra bottom breathing room ensures persistent EditorialDock never obscures legal copy */
-  padding: clamp(56px, 7vw, 92px) 0 clamp(104px, 11vw, 140px);
+  padding: clamp(56px, 7vw, 92px) 0 clamp(56px, 7vw, 84px);
   border-top: 1px solid var(--rule-on-dark);
 }
 
