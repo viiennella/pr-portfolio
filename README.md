@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tevin Windsor / PR Consultancy Portfolio
 
-## Getting Started
+Editorial portfolio for an independent PR consultant based in Sri Lanka.
 
-First, run the development server:
+## Stack
+
+- Next.js 16.5.x App Router
+- React 19
+- TypeScript strict mode
+- Tailwind CSS v4
+- GSAP for the restrained Rewrite headline stroke
+- Next Image, Metadata API, JSON-LD and generated Open Graph artwork
+- Server Action contact form with Zod, Cloudflare Turnstile, Upstash rate limiting and Resend
+
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Verification
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm build:analyze
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment
 
-## Learn More
+Copy the following into `.env.local` and supply real production values before deployment:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_SITE_URL=https://[YOUR-DOMAIN]
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+TURNSTILE_EXPECTED_HOSTNAME=
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+RESEND_API_KEY=
+CONTACT_TO_EMAIL=
+CONTACT_FROM_EMAIL=
 
-## Deploy on Vercel
+GOOGLE_SITE_VERIFICATION=
+BING_SITE_VERIFICATION=
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The contact form will not send messages until Turnstile, Upstash and Resend are configured.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Content and media
+
+- `src/data/site.ts`: identity, domain, location, services and contact details.
+- `src/data/case-studies.ts`: case-study publishing model and evidence fields.
+- `src/content/concepts.ts`: original six illustrative strategy exercises.
+- `src/content/posts.ts`: draft/sample insight articles. Samples are excluded from production until their status is explicitly changed to `published`.
+- `public/images`: supplied image assets. Review copyright, file signatures, dimensions and alt text before production use.
+
+Do not change an illustrative study to verified work without evidence and permission. Off-the-record notes must be client-cleared before they are added.
+
+## Route migration
+
+The previous `/concepts`, `/concepts/[slug]`, `/writing`, `/writing/[slug]` and `/record` routes redirect to the new `/work`, `/insights` and `/about` routes.
+
+## Launch checklist
+
+1. Replace the placeholder domain and confirm the public contact email.
+2. Add approved biography, real social URLs and current CV.
+3. Clear all existing photographs and video for public use; re-encode any assets whose file extensions do not match their actual formats.
+4. Add real client case studies only with publication approval; provide source, date and methodology for every metric.
+5. Configure contact delivery and test a real enquiry end to end.
+6. Submit the sitemap to Search Console and Bing Webmaster Tools.
+7. Complete the Google Business Profile, consistent business/contact references and relevant Sri Lankan media backlinks.
+8. Publish insights only after editorial review and factual verification.

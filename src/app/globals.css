@@ -152,3 +152,11 @@ button, input, textarea, select { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  html:has(.home-page) { scroll-snap-type: y proximity; scroll-padding-top: var(--header-height); }
+  .home-page > section { min-height: 100svh; scroll-snap-align: start; scroll-snap-stop: normal; }
+  .home-page > .home-hero { min-height: 100svh; }
+  .home-page > .intro-section, .home-page > .work-preview, .home-page > .practice-section,
+  .home-page > .point-of-view, .home-page > .home-contact { align-content: center; }
+}

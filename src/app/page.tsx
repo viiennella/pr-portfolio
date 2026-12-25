@@ -9,7 +9,7 @@ export default function HomePage() {
   const featured = caseStudies.slice(0, 3);
 
   return (
-    <main id="main-content">
+    <main id="main-content" className="home-page">
       <section id="home-hero" className="home-hero" aria-labelledby="home-title">
         <div className="home-hero__masthead">
           <span>Independent public relations</span>
