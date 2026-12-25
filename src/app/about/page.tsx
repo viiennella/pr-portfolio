@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { siteConfig } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export default function AboutPage() {
         </div>
         {siteConfig.media.profilePortrait ? (
           <figure className="about-portrait">
-            <img src={siteConfig.media.profilePortrait} alt="Portrait of Tevin Windsor" />
+            <Image src={siteConfig.media.profilePortrait} alt="Portrait of Tevin Windsor" width={900} height={1125} sizes="(max-width: 760px) 80vw, 34vw" />
           </figure>
         ) : null}
       </section>

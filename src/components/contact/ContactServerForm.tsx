@@ -98,6 +98,7 @@ export function ContactServerForm({ turnstileSiteKey }: Props) {
         <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <input type="hidden" name="turnstileToken" value={token} />
+      {!turnstileSiteKey ? <p className="contact-form__config-note" role="status">The secure enquiry form is being configured. Please use the email address shown alongside this form for now.</p> : null}
       <div className="contact-form__verification">
         <TurnstileWidget
           resetKey={resetKey}
@@ -107,7 +108,7 @@ export function ContactServerForm({ turnstileSiteKey }: Props) {
         />
       </div>
       <p className="contact-form__privacy">Your details are used only to review and respond to this enquiry.</p>
-      <button className="button button--primary" type="submit" disabled={pending || !token}>
+      <button className="button button--primary" type="submit" disabled={pending || !token || !turnstileSiteKey}>
         {pending ? "Sending enquiry…" : "Send the enquiry"} <span aria-hidden="true">↗</span>
       </button>
     </form>
