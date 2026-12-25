@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: article.title,
     description: article.standfirst,
     alternates: { canonical: `/insights/${article.slug}` },
-    openGraph: { type: "article", title: article.title, description: article.standfirst },
+    openGraph: { type: "article", locale: "en_LK", siteName: "Tevin Windsor", title: article.title, description: article.standfirst },
   };
 }
 
@@ -27,16 +27,29 @@ export default async function InsightDetailPage({ params }: Props) {
   const { slug } = await params;
   const article = getPost(slug);
   if (!article || article.status !== "published") notFound();
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.standfirst,
-    datePublished: article.publishedAt,
-    dateModified: article.updatedAt ?? article.publishedAt,
-    author: { "@type": "Person", name: siteConfig.identity.fullName },
-    publisher: { "@type": "Person", name: siteConfig.identity.fullName },
-  };
+  const canonicalUrl = new URL(`/insights/${article.slug}`, siteConfig.domain).toString();
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: article.title,
+      description: article.standfirst,
+      datePublished: article.publishedAt,
+      dateModified: article.updatedAt ?? article.publishedAt,
+      author: { "@type": "Person", name: siteConfig.identity.fullName },
+      publisher: { "@type": "Person", name: siteConfig.identity.fullName },
+      mainEntityOfPage: canonicalUrl,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", siteConfig.domain).toString() },
+        { "@type": "ListItem", position: 2, name: "Insights", item: new URL("/insights", siteConfig.domain).toString() },
+        { "@type": "ListItem", position: 3, name: article.title, item: canonicalUrl },
+      ],
+    },
+  ];
   return (
     <main id="main-content" className="insight-article section-wrap">
       <JsonLd data={schema} />

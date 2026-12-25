@@ -23,6 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/work/${study.slug}` },
     openGraph: {
       type: "article",
+      locale: "en_LK",
+      siteName: "Tevin Windsor",
       title: `${study.title} | Tevin Windsor`,
       description: study.deck,
     },
@@ -35,15 +37,27 @@ export default async function WorkDetailPage({ params }: Props) {
   if (!study) notFound();
 
   const isVerified = study.status === "verified";
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: study.title,
-    description: study.deck,
-    author: { "@type": "Person", name: "Tevin Windsor" },
-    genre: "Public relations strategy case study",
-    url: new URL(`/work/${study.slug}`, process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").toString(),
-  };
+  const canonicalUrl = new URL(`/work/${study.slug}`, process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").toString();
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: study.title,
+      description: study.deck,
+      author: { "@type": "Person", name: "Tevin Windsor" },
+      genre: "Public relations strategy case study",
+      url: canonicalUrl,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").toString() },
+        { "@type": "ListItem", position: 2, name: "Work", item: new URL("/work", process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").toString() },
+        { "@type": "ListItem", position: 3, name: study.title, item: canonicalUrl },
+      ],
+    },
+  ];
 
   return (
     <main id="main-content" className="case-study-page">

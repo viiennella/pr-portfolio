@@ -48,17 +48,3 @@ export type Article = {
   author?: string;
   content?: ArticleBlock[];
 };
-export type RecordEntry = {
-  id: string;
-  period: string;
-  organisation: string;
-  role: string;
-  description: string;
-  category:
-    | "experience"
-    | "education"
-    | "speaking"
-    | "recognition"
-    | "independent";
-  status: "verified" | "in-progress" | "planned";
-};
