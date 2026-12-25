@@ -34,24 +34,50 @@ export const DURATION = {
 export type ReplayConfig = {
   fromVars: gsap.TweenVars;
   toVars: gsap.TweenVars;
-  /** Optional resting clean styles applied on completion (e.g. clipPath: "none") to keep GPU layers crisp */
+  /** Optional resting clean styles applied on completion (e.g. clearProps or clipPath: "none") */
   restVars?: gsap.TweenVars;
+  /** Inline CSS properties owned by this reveal, cleared safely on unmount */
+  ownedProps?: string;
   /** Skip setting initial hidden state when hero entry timeline owns first play */
   deferInitialSet?: boolean;
 };
 
+function isRouteTransitionActive() {
+  return Boolean(document.documentElement.dataset.routeTransition);
+}
+
 /**
  * Single-trigger flicker-free ScrollTrigger replay engine shared across all pages.
+ * - Strictly decoupled from route transitions: never resets or replays elements while
+ *   a route transition is active (`data-route-transition`).
  * - Tracks `isRevealed` state so refreshes and small scroll reversals NEVER restart or flash.
  * - Resets strictly when the element is genuinely off-screen (> 36px past top or bottom edge).
- * - Applies `restVars` (e.g. clipPath: "none") once settled so hovering images never flicker.
+ * - Clears animation-owned inline properties via `restVars` on completion and on unmount
+ *   so settled typography and media carry zero stale GSAP styles.
  */
 export function createReplayTrigger(
   el: HTMLElement,
-  { fromVars, toVars, restVars, deferInitialSet = false }: ReplayConfig,
+  {
+    fromVars,
+    toVars,
+    restVars,
+    ownedProps,
+    deferInitialSet = false,
+  }: ReplayConfig,
 ) {
   let isRevealed = deferInitialSet;
   let activeTween: gsap.core.Tween | null = null;
+  let pendingRevealListener: (() => void) | null = null;
+
+  const removePendingReveal = () => {
+    if (!pendingRevealListener) return;
+    window.removeEventListener("signal:page-reveal", pendingRevealListener);
+    window.removeEventListener(
+      "signal:route-transition-done",
+      pendingRevealListener,
+    );
+    pendingRevealListener = null;
+  };
 
   if (!deferInitialSet) {
     gsap.set(el, fromVars);
@@ -63,6 +89,7 @@ export function createReplayTrigger(
   };
 
   const play = () => {
+    removePendingReveal();
     if (isRevealed && !activeTween) return;
     isRevealed = true;
     activeTween?.kill();
@@ -71,13 +98,20 @@ export function createReplayTrigger(
       overwrite: "auto",
       onComplete: () => {
         activeTween = null;
-        if (restVars) gsap.set(el, restVars);
+        if (restVars) {
+          gsap.set(el, restVars);
+        } else if (ownedProps) {
+          gsap.set(el, { clearProps: ownedProps });
+        }
       },
     });
   };
 
   const reset = () => {
+    // Route transitions must never reset visible or mounted page content
+    if (isRouteTransitionActive()) return;
     if (!isGenuinelyOffScreen()) return;
+    removePendingReveal();
     isRevealed = false;
     activeTween?.kill();
     activeTween = null;
@@ -100,13 +134,30 @@ export function createReplayTrigger(
     const inView =
       rect.top < window.innerHeight * 0.94 && rect.bottom > -12;
     if (inView) {
-      play();
+      if (document.documentElement.dataset.routeTransition === "covering") {
+        pendingRevealListener = () => play();
+        window.addEventListener("signal:page-reveal", pendingRevealListener, {
+          once: true,
+        });
+        window.addEventListener(
+          "signal:route-transition-done",
+          pendingRevealListener,
+          { once: true },
+        );
+      } else {
+        play();
+      }
     }
   }
 
   return () => {
+    removePendingReveal();
     activeTween?.kill();
+    activeTween = null;
     trigger.kill();
+    if (ownedProps) {
+      gsap.set(el, { clearProps: ownedProps });
+    }
   };
 }
 

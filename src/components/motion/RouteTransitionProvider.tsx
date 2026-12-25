@@ -24,10 +24,6 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function isMobileViewport() {
-  return window.matchMedia("(max-width: 767px)").matches;
-}
-
 export function useRouteTransition() {
   const value = useContext(TransitionContext);
   if (!value)
@@ -44,16 +40,23 @@ type Pending = {
   source: "link" | "history";
   direction: Direction;
   token: number;
+  revealed: boolean;
 };
 
 /**
  * Editorial Aperture Turn — Slow, Cinematic Couture Page Transition (~1.44s)
  *
+ * Strictly isolated overlay layer:
+ * - Animates ONLY `.aperture-transition` fixed overlay elements (ivory veil,
+ *   deep ink veil, masked destination numeral & italic title).
+ * - NEVER mutates `#main-content` transform, scale, transformOrigin, opacity,
+ *   or positioning, so ScrollTriggers, sticky rails, and editorial typography
+ *   keep exact true layout coordinates across every navigation.
+ *
  * Uses a deterministic three-state dataset phase on <html>:
  *   "covering"  -> veil is closing / route is committing (incoming heroes may prime safely)
  *   "revealing" -> veil is opening and signal:page-reveal has dispatched (heroes must reveal immediately)
  *   (unset)     -> idle
- * This eliminates the race where a late-mounted hero waited forever for a missed reveal event.
  */
 export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -68,9 +71,17 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   const pendingRef = useRef<Pending | null>(null);
   const coverPromiseRef = useRef<Promise<void>>(Promise.resolve());
   const previousPathRef = useRef(pathname);
+  const failsafeRef = useRef<number | null>(null);
   const [visible, setVisible] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [chapter, setChapter] = useState(() => getTransitionChapter(pathname));
+
+  const clearFailsafe = useCallback(() => {
+    if (failsafeRef.current !== null) {
+      window.clearTimeout(failsafeRef.current);
+      failsafeRef.current = null;
+    }
+  }, []);
 
   const cover = useCallback(
     (
@@ -87,44 +98,21 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       const ink = inkVeilRef.current;
       const numeral = numeralRef.current;
       const title = titleRef.current;
-      const shell = document.querySelector<HTMLElement>("#main-content");
       if (!stage || !ivory || !ink) return Promise.resolve();
 
-      const mobile = isMobileViewport();
       const enterClip =
         direction === 1
           ? "inset(100% 0% 0% 0%)"
           : "inset(0% 0% 100% 0%)";
-      const exitY = direction === 1 ? (mobile ? -18 : -28) : mobile ? 18 : 28;
-      const recessScale = mobile ? 0.985 : 0.968;
 
-      gsap.killTweensOf([ivory, ink, numeral, title, shell].filter(Boolean));
+      gsap.killTweensOf([ivory, ink, numeral, title].filter(Boolean));
       gsap.set(ivory, { clipPath: enterClip });
       gsap.set(ink, { clipPath: enterClip });
       if (numeral) gsap.set(numeral, { yPercent: 120, autoAlpha: 0 });
       if (title) gsap.set(title, { yPercent: 125, autoAlpha: 0 });
-      if (shell) {
-        gsap.set(shell, {
-          transformOrigin: direction === 1 ? "center top" : "center bottom",
-        });
-      }
 
       return new Promise<void>((resolve) => {
         const tl = gsap.timeline({ onComplete: resolve });
-
-        if (shell) {
-          tl.to(
-            shell,
-            {
-              y: exitY,
-              scale: recessScale,
-              duration,
-              ease: GSAP_EASE.folioIn,
-              force3D: true,
-            },
-            0,
-          );
-        }
 
         tl.to(
           ivory,
@@ -177,12 +165,20 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   );
 
   const reveal = useCallback(
-    (moveFocus: boolean, direction: Direction = 1) => {
+    (moveFocus: boolean, direction: Direction = 1, token?: number) => {
+      const pending = pendingRef.current;
+      if (token !== undefined && pending?.token !== token) return;
+      if (pending) {
+        if (pending.revealed) return;
+        pending.revealed = true;
+      }
+
+      clearFailsafe();
+
       const ivory = ivoryVeilRef.current;
       const ink = inkVeilRef.current;
       const numeral = numeralRef.current;
       const title = titleRef.current;
-      const shell = document.querySelector<HTMLElement>("#main-content");
 
       const emitPageReveal = () => {
         document.documentElement.dataset.routeTransition = "revealing";
@@ -194,7 +190,6 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         if (ink) gsap.set(ink, { clipPath: "inset(100% 0% 0% 0%)" });
         if (numeral) gsap.set(numeral, { yPercent: 120, autoAlpha: 0 });
         if (title) gsap.set(title, { yPercent: 125, autoAlpha: 0 });
-        if (shell) gsap.set(shell, { clearProps: "transform,transformOrigin" });
         setVisible(false);
         setIsTransitioning(false);
         busyRef.current = false;
@@ -204,8 +199,8 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         window.dispatchEvent(
           new CustomEvent("signal:scroll-lock", { detail: { locked: false } }),
         );
+        // Single coordinated handoff: MotionProvider handles the sole debounced ScrollTrigger.refresh()
         window.dispatchEvent(new Event("signal:route-transition-done"));
-        window.dispatchEvent(new Event("signal:layout-refresh"));
         if (moveFocus) {
           const main = document.querySelector<HTMLElement>("#main-content");
           const heading = main?.querySelector<HTMLElement>("h1");
@@ -221,24 +216,13 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const mobile = isMobileViewport();
       const exitClip =
         direction === 1
           ? "inset(0% 0% 100% 0%)"
           : "inset(100% 0% 0% 0%)";
-      const settleY = direction === 1 ? (mobile ? 18 : 26) : mobile ? -18 : -26;
-      const settleScale = mobile ? 1.014 : 1.022;
       const dur = DURATION.transitionReveal;
 
-      gsap.killTweensOf([ivory, ink, numeral, title, shell].filter(Boolean));
-      if (shell) {
-        gsap.set(shell, {
-          y: settleY,
-          scale: settleScale,
-          transformOrigin: direction === 1 ? "center top" : "center bottom",
-          force3D: true,
-        });
-      }
+      gsap.killTweensOf([ivory, ink, numeral, title].filter(Boolean));
 
       const tl = gsap.timeline({ onComplete: finish });
 
@@ -287,23 +271,9 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         0.22,
       );
 
-      if (shell) {
-        tl.to(
-          shell,
-          {
-            y: 0,
-            scale: 1,
-            duration: dur,
-            ease: GSAP_EASE.editorial,
-            force3D: true,
-          },
-          0.18,
-        );
-      }
-
       tl.call(emitPageReveal, [], 0.34);
     },
-    [],
+    [clearFailsafe],
   );
 
   const navigate = useCallback(
@@ -326,6 +296,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (busyRef.current) return;
+      clearFailsafe();
       busyRef.current = true;
       tokenRef.current += 1;
       const token = tokenRef.current;
@@ -334,17 +305,15 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         source: "link",
         direction: 1,
         token,
+        revealed: false,
       };
       if (prefersReducedMotion()) {
         window.dispatchEvent(new Event("signal:menu-close"));
         coverPromiseRef.current = Promise.resolve();
         if (replace) router.replace(href);
         else router.push(href);
-        window.setTimeout(() => {
-          if (
-            pendingRef.current?.token === token &&
-            window.location.pathname === previousPathRef.current
-          ) {
+        failsafeRef.current = window.setTimeout(() => {
+          if (pendingRef.current?.token === token) {
             busyRef.current = false;
             pendingRef.current = null;
           }
@@ -363,16 +332,16 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         if (replace) router.replace(href);
         else router.push(href);
       });
-      window.setTimeout(() => {
+      failsafeRef.current = window.setTimeout(() => {
         if (
           pendingRef.current?.token === token &&
           window.location.pathname === previousPathRef.current
         ) {
-          reveal(false, 1);
+          reveal(false, 1, token);
         }
       }, 3800);
     },
-    [cover, pathname, reveal, router],
+    [clearFailsafe, cover, pathname, reveal, router],
   );
 
   useEffect(() => {
@@ -384,7 +353,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
     void coverPromiseRef.current.then(() => {
       if (cancelled || pendingRef.current?.token !== pending.token) return;
       requestAnimationFrame(() =>
-        reveal(pending.source === "link", pending.direction),
+        reveal(pending.source === "link", pending.direction, pending.token),
       );
     });
     return () => {
@@ -396,6 +365,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
     const onPopState = () => {
       const nextPath = window.location.pathname;
       if (nextPath === previousPathRef.current) return;
+      clearFailsafe();
       tokenRef.current += 1;
       const token = tokenRef.current;
       busyRef.current = true;
@@ -404,9 +374,16 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         source: "history",
         direction: -1,
         token,
+        revealed: false,
       };
       if (prefersReducedMotion()) {
         coverPromiseRef.current = Promise.resolve();
+        failsafeRef.current = window.setTimeout(() => {
+          if (pendingRef.current?.token === token) {
+            busyRef.current = false;
+            pendingRef.current = null;
+          }
+        }, 3800);
         return;
       }
       document.documentElement.dataset.routeTransition = "covering";
@@ -422,13 +399,29 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       );
       void coverPromiseRef.current.then(() => {
         if (pendingRef.current?.token !== token) return;
-        if (window.location.pathname === previousPathRef.current)
-          reveal(false, -1);
+        if (window.location.pathname === previousPathRef.current) {
+          reveal(false, -1, token);
+        }
       });
+      failsafeRef.current = window.setTimeout(() => {
+        if (
+          pendingRef.current?.token === token &&
+          !pendingRef.current.revealed
+        ) {
+          reveal(false, -1, token);
+        }
+      }, 3800);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [cover, reveal]);
+  }, [clearFailsafe, cover, reveal]);
+
+  useEffect(() => {
+    return () => {
+      clearFailsafe();
+      delete document.documentElement.dataset.routeTransition;
+    };
+  }, [clearFailsafe]);
 
   const api = useMemo(
     () => ({ navigate, isTransitioning }),

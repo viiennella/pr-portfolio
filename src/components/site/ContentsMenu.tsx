@@ -106,7 +106,7 @@ export function ContentsMenu() {
         if (panel) {
           gsap.set(panel, { clearProps: "clipPath,opacity" });
         }
-        if (document.documentElement.dataset.routeTransition !== "true") {
+        if (!document.documentElement.dataset.routeTransition) {
           resumeScroll();
           window.dispatchEvent(
             new CustomEvent("signal:scroll-lock", { detail: { locked: false } }),

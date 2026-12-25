@@ -274,7 +274,6 @@ html[data-scroll-locked="true"] {
 
 .line-mask > span {
   display: block;
-  will-change: transform, opacity;
 }
 
 .hairline {

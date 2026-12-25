@@ -35,6 +35,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
   const pathname = usePathname();
   const pausedRef = useRef(false);
+  const refreshRafRef = useRef<number | null>(null);
+  const pendingRefreshRef = useRef(false);
 
   const pauseScroll = useCallback(() => {
     pausedRef.current = true;
@@ -51,7 +53,20 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshScroll = useCallback(() => {
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    if (document.documentElement.dataset.routeTransition) {
+      pendingRefreshRef.current = true;
+      return;
+    }
+    if (refreshRafRef.current !== null) return;
+    refreshRafRef.current = requestAnimationFrame(() => {
+      refreshRafRef.current = null;
+      if (document.documentElement.dataset.routeTransition) {
+        pendingRefreshRef.current = true;
+        return;
+      }
+      pendingRefreshRef.current = false;
+      ScrollTrigger.refresh();
+    });
   }, []);
 
   const scrollToTarget = useCallback(
@@ -158,7 +173,9 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         lenisRef.current?.stop();
       } else {
         pausedRef.current = false;
-        lenisRef.current?.start();
+        if (!reducedQuery.matches) {
+          lenisRef.current?.start();
+        }
       }
     };
 
@@ -166,6 +183,11 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       if (event.target instanceof HTMLImageElement) refreshScroll();
     };
     const onLayoutRefresh = () => refreshScroll();
+    const onTransitionDone = () => {
+      if (pendingRefreshRef.current) {
+        refreshScroll();
+      }
+    };
 
     mediaQuery.addEventListener("change", syncMode);
     reducedQuery.addEventListener("change", syncMode);
@@ -174,6 +196,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       onScrollLock as EventListener,
     );
     window.addEventListener("signal:layout-refresh", onLayoutRefresh);
+    window.addEventListener("signal:route-transition-done", onTransitionDone);
     document.addEventListener("load", onImageLoad, true);
     window.addEventListener("load", refreshScroll, { once: true });
     void document.fonts?.ready.then(refreshScroll);
@@ -181,6 +204,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
     return () => {
       disposed = true;
+      if (refreshRafRef.current !== null) {
+        cancelAnimationFrame(refreshRafRef.current);
+        refreshRafRef.current = null;
+      }
       mediaQuery.removeEventListener("change", syncMode);
       reducedQuery.removeEventListener("change", syncMode);
       window.removeEventListener(
@@ -188,6 +215,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         onScrollLock as EventListener,
       );
       window.removeEventListener("signal:layout-refresh", onLayoutRefresh);
+      window.removeEventListener(
+        "signal:route-transition-done",
+        onTransitionDone,
+      );
       document.removeEventListener("load", onImageLoad, true);
       window.removeEventListener("load", refreshScroll);
       destroyLenis();

@@ -47,7 +47,8 @@ export function EditorialReveal({
             duration: DURATION.rule,
             ease: GSAP_EASE.editorial,
           },
-          restVars: { scaleX: 1 },
+          restVars: { clearProps: "transform,transformOrigin" },
+          ownedProps: "transform,transformOrigin",
         };
 
         const lineSpec = {
@@ -58,7 +59,8 @@ export function EditorialReveal({
             duration: DURATION.reveal,
             ease: GSAP_EASE.editorial,
           },
-          restVars: { yPercent: 0, autoAlpha: 1 },
+          restVars: { clearProps: "transform,opacity,visibility" },
+          ownedProps: "transform,opacity,visibility",
         };
 
         const plateSpec = {
@@ -70,6 +72,7 @@ export function EditorialReveal({
           },
           // Clear clipPath once revealed so resting GPU image layer stays crisp & flicker-free
           restVars: { clipPath: "none" },
+          ownedProps: "clipPath",
         };
 
         const fadeSpec = {
@@ -80,7 +83,8 @@ export function EditorialReveal({
             duration: DURATION.fade,
             ease: GSAP_EASE.fine,
           },
-          restVars: { y: 0, autoAlpha: 1 },
+          restVars: { clearProps: "transform,opacity,visibility" },
+          ownedProps: "transform,opacity,visibility",
         };
 
         const heroRules = scope.querySelectorAll<HTMLElement>(
@@ -111,7 +115,7 @@ export function EditorialReveal({
             gsap.set(heroPlates, { clearProps: "clipPath" });
           }
           if (heroRules.length) {
-            gsap.set(heroRules, { clearProps: "transform" });
+            gsap.set(heroRules, { clearProps: "transform,transformOrigin" });
           }
         };
 
@@ -269,19 +273,15 @@ export function EditorialReveal({
           )
           .forEach((el) => cleanups.push(createReplayTrigger(el, fadeSpec)));
 
-        const onRefresh = () => ScrollTrigger.refresh();
-        window.addEventListener("signal:layout-refresh", onRefresh);
-
         return () => {
           heroTl?.kill();
           cleanups.forEach((fn) => fn());
-          window.removeEventListener("signal:layout-refresh", onRefresh);
           if (onReady) {
             window.removeEventListener("signal:entry-complete", onReady);
             window.removeEventListener("signal:page-reveal", onReady);
             window.removeEventListener("signal:route-transition-done", onReady);
           }
-          // Guarantee content never stays stuck hidden if scope unmounts mid-animation
+          // Guarantee hero content never stays stuck hidden if scope unmounts mid-animation
           restoreHeroesVisible();
         };
       });

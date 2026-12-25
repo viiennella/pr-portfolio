@@ -35,6 +35,7 @@ export function ArticleMotion({ children }: { children: ReactNode }) {
                   ease: GSAP_EASE.editorialInOut,
                 },
                 restVars: { clipPath: "none" },
+                ownedProps: "clipPath",
               }),
             );
           });
@@ -51,16 +52,14 @@ export function ArticleMotion({ children }: { children: ReactNode }) {
                   duration: DURATION.fade,
                   ease: GSAP_EASE.fine,
                 },
+                restVars: { clearProps: "transform,opacity,visibility" },
+                ownedProps: "transform,opacity,visibility",
               }),
             );
           });
 
-        const onRefresh = () => ScrollTrigger.refresh();
-        window.addEventListener("signal:layout-refresh", onRefresh);
-
         return () => {
           cleanups.forEach((fn) => fn());
-          window.removeEventListener("signal:layout-refresh", onRefresh);
         };
       });
       return () => media.revert();

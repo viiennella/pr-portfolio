@@ -23,40 +23,40 @@ export function DossierChapters({ chapters }: { chapters: Chapter[] }) {
   const [activeId, setActiveId] = useState(chapters[0]?.id ?? "");
   const { scrollToTarget } = useMotion();
 
-  useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const root = document.querySelector("[data-dossier-root]");
-      if (!root) return;
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        const root = document.querySelector("[data-dossier-root]");
+        if (!root) return;
 
-      const cleanups: Array<() => void> = [];
-      root
-        .querySelectorAll<HTMLElement>("[data-dossier-reveal]")
-        .forEach((element) => {
-          cleanups.push(
-            createReplayTrigger(element, {
-              fromVars: { autoAlpha: 0, y: 20 },
-              toVars: {
-                autoAlpha: 1,
-                y: 0,
-                duration: DURATION.fade,
-                ease: GSAP_EASE.fine,
-              },
-              restVars: { autoAlpha: 1, y: 0 },
-            }),
-          );
-        });
+        const cleanups: Array<() => void> = [];
+        root
+          .querySelectorAll<HTMLElement>("[data-dossier-reveal]")
+          .forEach((element) => {
+            cleanups.push(
+              createReplayTrigger(element, {
+                fromVars: { autoAlpha: 0, y: 20 },
+                toVars: {
+                  autoAlpha: 1,
+                  y: 0,
+                  duration: DURATION.fade,
+                  ease: GSAP_EASE.fine,
+                },
+                restVars: { clearProps: "transform,opacity,visibility" },
+                ownedProps: "transform,opacity,visibility",
+              }),
+            );
+          });
 
-      const onRefresh = () => ScrollTrigger.refresh();
-      window.addEventListener("signal:layout-refresh", onRefresh);
-
-      return () => {
-        cleanups.forEach((fn) => fn());
-        window.removeEventListener("signal:layout-refresh", onRefresh);
-      };
-    });
-    return () => media.revert();
-  });
+        return () => {
+          cleanups.forEach((fn) => fn());
+        };
+      });
+      return () => media.revert();
+    },
+    { dependencies: [chapters] },
+  );
 
   useEffect(() => {
     const cleanups: (() => void)[] = [];
