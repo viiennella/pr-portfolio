@@ -3,7 +3,7 @@
 // Installed as editable local source; no runtime package dependency.
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 
 export type NoiseBlendMode = 'normal' | 'overlay' | 'soft-light' | 'multiply' | 'screen' | 'difference';
 
@@ -134,16 +134,15 @@ const Noise = ({
   const linesRef = useRef<HTMLDivElement>(null);
   const urlRef = useRef('');
   const wakeRef = useRef<(() => void) | null>(null);
-  const settings = {
+  const settings = useMemo(() => ({
     opacity: clamp(opacity, 0, 1),
     size: Math.max(0.5, size),
     fps: clamp(fps, 0, 60),
     flicker: clamp(flicker, 0, 1),
     dust: clamp(dust, 0, 1),
     scratches: clamp(scratches, 0, 1)
-  };
+  }), [opacity, size, fps, flicker, dust, scratches]);
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
   const blend = BLENDS.includes(blendMode) ? blendMode : 'normal';
 
   useEffect(() => {
@@ -293,8 +292,9 @@ const Noise = ({
   }, []);
 
   useEffect(() => {
+    settingsRef.current = settings;
     wakeRef.current?.();
-  });
+  }, [settings]);
 
   return (
     <div

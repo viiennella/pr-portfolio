@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { submitContact } from "@/app/contact/actions";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
@@ -24,13 +24,6 @@ export function ContactServerForm({ turnstileSiteKey }: Props) {
   const [token, setToken] = useState("");
   const [resetKey, setResetKey] = useState(0);
 
-  useEffect(() => {
-    if (state.status === "error") {
-      setToken("");
-      setResetKey((current) => current + 1);
-    }
-  }, [state]);
-
   if (state.status === "success") {
     return (
       <section className="contact-success" role="status" aria-live="polite">
@@ -44,8 +37,14 @@ export function ContactServerForm({ turnstileSiteKey }: Props) {
 
   const fieldError = (name: string) => state.fieldErrors?.[name]?.[0];
 
+  function handleSubmit(formData: FormData) {
+    setToken("");
+    setResetKey((current) => current + 1);
+    formAction(formData);
+  }
+
   return (
-    <form className="contact-form" action={formAction}>
+    <form className="contact-form" action={handleSubmit}>
       <div className="contact-form__heading">
         <p className="eyebrow">The correspondence desk</p>
         <span className="folio">PRIVATE ENQUIRY / 01</span>
