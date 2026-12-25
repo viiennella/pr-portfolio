@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },
@@ -16,6 +15,23 @@ const nextConfig: NextConfig = {
     },
   },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: "/concepts", destination: "/work", permanent: true },
+      {
+        source: "/concepts/:slug",
+        destination: "/work/:slug",
+        permanent: true,
+      },
+      { source: "/writing", destination: "/insights", permanent: true },
+      {
+        source: "/writing/:slug",
+        destination: "/insights/:slug",
+        permanent: true,
+      },
+      { source: "/record", destination: "/about", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
