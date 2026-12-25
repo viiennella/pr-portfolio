@@ -9,7 +9,7 @@ const links = [
 
 export function SiteHeader() {
   return (
-    <header className="site-header">
+    <header id="top" className="site-header">
       <div className="site-header__inner">
         <Link className="site-brand" href="/" aria-label="Home">
           <span className="site-brand__mark" aria-hidden="true">T.</span>

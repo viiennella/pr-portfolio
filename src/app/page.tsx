@@ -3,13 +3,14 @@ import Link from "next/link";
 import { RewriteHeadline } from "@/components/home/RewriteHeadline";
 import { caseStudies } from "@/data/case-studies";
 import { siteConfig } from "@/data/site";
+import { HomeSectionRail } from "@/components/site/HomeSectionRail";
 
 export default function HomePage() {
   const featured = caseStudies.slice(0, 3);
 
   return (
     <main id="main-content">
-      <section className="home-hero" aria-labelledby="home-title">
+      <section id="home-hero" className="home-hero" aria-labelledby="home-title">
         <div className="home-hero__masthead">
           <span>Independent public relations</span>
           <span>Colombo, Sri Lanka · Islandwide + remote</span>
@@ -45,7 +46,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="intro-section section-wrap" aria-labelledby="intro-title">
+      <section id="point-of-view" className="intro-section section-wrap" aria-labelledby="intro-title">
         <div className="section-kicker"><span>01</span><span>The premise</span></div>
         <div className="intro-section__body">
           <h2 id="intro-title">Attention is easy to ask for. <em>Harder to deserve.</em></h2>
@@ -58,7 +59,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="work-preview section-wrap" aria-labelledby="work-title">
+      <section id="work" className="work-preview section-wrap" aria-labelledby="work-title">
         <div className="section-heading">
           <div>
             <p className="eyebrow">02 / Selected work</p>
@@ -96,7 +97,7 @@ export default function HomePage() {
         <p className="section-footnote">These are self-initiated strategic exercises, not commissioned client engagements.</p>
       </section>
 
-      <section className="practice-section section-wrap" aria-labelledby="practice-title">
+      <section id="practice" className="practice-section section-wrap" aria-labelledby="practice-title">
         <div className="section-kicker"><span>03</span><span>Areas of practice</span></div>
         <div className="section-heading">
           <h2 id="practice-title">Different briefs. <em>One standard.</em></h2>
@@ -114,7 +115,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="point-of-view section-wrap" aria-labelledby="point-title">
+      <section id="approach" className="point-of-view section-wrap" aria-labelledby="point-title">
         <div className="point-of-view__heading">
           <p className="eyebrow">04 / Point of view</p>
           <h2 id="point-title">Good PR is not louder. <em>It is more considered.</em></h2>
@@ -126,7 +127,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-contact">
+      <section id="contact" className="home-contact">
         <div className="home-contact__inner">
           <p className="eyebrow">05 / The conversation</p>
           <h2>Bring me the question. <em>We can find the story.</em></h2>
@@ -135,6 +136,7 @@ export default function HomePage() {
           <span className="home-contact__location">{siteConfig.location.city}, {siteConfig.location.country}</span>
         </div>
       </section>
+      <HomeSectionRail />
     </main>
   );
 }

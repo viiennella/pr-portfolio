@@ -167,3 +167,15 @@
 .contact-success h2 { font:450 clamp(2.5rem,4vw,4rem) var(--font-fraunces),serif; }
 .contact-success p:not(.eyebrow) { max-width:55ch; color:var(--ink-muted); font:1.2rem/1.5 var(--font-newsreader),serif; }
 @media(max-width:760px){.contact-layout{grid-template-columns:1fr}.contact-aside{position:static}.contact-fields{grid-template-columns:1fr}.contact-field--wide{grid-column:auto}}
+
+.home-section-rail { position:fixed; z-index:45; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),760px); min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:8px 18px; border:1px solid rgba(31,31,31,.17); background:rgba(250,248,243,.96); box-shadow:0 8px 36px rgba(31,31,31,.08); backdrop-filter:blur(14px); }
+.home-section-rail__active { min-width:100px; color:var(--ink-muted); font:500 .66rem var(--font-inter),sans-serif; letter-spacing:.04em; }
+.home-section-rail__links { display:flex; align-items:center; gap:clamp(12px,2vw,24px); }
+.home-section-rail__links a { display:flex; align-items:center; gap:7px; color:#82796F; font-size:.59rem; }
+.home-section-rail__links a span { opacity:0; width:0; overflow:hidden; transition:opacity .2s ease,width .2s ease; }
+.home-section-rail__links a i { width:6px; height:6px; border-radius:50%; background:#BFB6AA; transition:background .2s ease,transform .2s ease; }
+.home-section-rail__links a.is-active { color:var(--red); }
+.home-section-rail__links a.is-active span { width:auto; opacity:1; }
+.home-section-rail__links a.is-active i { background:var(--red); transform:scale(1.15); }
+.home-section-rail__top { color:var(--ink-muted); font-size:.61rem; letter-spacing:.08em; text-transform:uppercase; }
+@media(max-width:640px){.home-section-rail{bottom:calc(8px + env(safe-area-inset-bottom));min-height:48px;padding:8px 12px}.home-section-rail__active,.home-section-rail__top{display:none}.home-section-rail__links{width:100%;justify-content:space-between}.home-section-rail__links a{gap:4px}.home-section-rail__links a.is-active span{font-size:.55rem}}
