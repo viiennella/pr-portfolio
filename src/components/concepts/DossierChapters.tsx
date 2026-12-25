@@ -4,7 +4,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TransitionLink } from "@/components/site/TransitionLink";
-import { GSAP_EASE } from "@/lib/motion";
+import { createReplayTrigger, DURATION, GSAP_EASE } from "@/lib/motion";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -20,35 +20,31 @@ export function DossierChapters({ chapters }: { chapters: Chapter[] }) {
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const root = document.querySelector("[data-dossier-root]");
       if (!root) return;
+
+      const cleanups: Array<() => void> = [];
       root
         .querySelectorAll<HTMLElement>("[data-dossier-reveal]")
         .forEach((element) => {
-          const fromVars = { autoAlpha: 0, y: 24 };
-          gsap.set(element, fromVars);
-          const play = () =>
-            gsap.to(element, {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.72,
-              ease: GSAP_EASE.fine,
-              overwrite: "auto",
-            });
-          const reset = () => {
-            gsap.killTweensOf(element);
-            gsap.set(element, fromVars);
-          };
-
-          ScrollTrigger.create({
-            trigger: element,
-            start: "top 88%",
-            end: "bottom 8%",
-            invalidateOnRefresh: true,
-            onEnter: play,
-            onEnterBack: play,
-            onLeave: reset,
-            onLeaveBack: reset,
-          });
+          cleanups.push(
+            createReplayTrigger(element, {
+              fromVars: { autoAlpha: 0, y: 20 },
+              toVars: {
+                autoAlpha: 1,
+                y: 0,
+                duration: DURATION.fade,
+                ease: GSAP_EASE.fine,
+              },
+            }),
+          );
         });
+
+      const onRefresh = () => ScrollTrigger.refresh();
+      window.addEventListener("signal:layout-refresh", onRefresh);
+
+      return () => {
+        cleanups.forEach((fn) => fn());
+        window.removeEventListener("signal:layout-refresh", onRefresh);
+      };
     });
     return () => media.revert();
   });

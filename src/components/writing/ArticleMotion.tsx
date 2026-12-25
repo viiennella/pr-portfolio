@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { GSAP_EASE } from "@/lib/motion";
+import { createReplayTrigger, DURATION, GSAP_EASE } from "@/lib/motion";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -20,63 +20,47 @@ export function ArticleMotion({ children }: { children: ReactNode }) {
         const scope = root.current;
         if (!scope) return;
 
+        const cleanups: Array<() => void> = [];
+
         gsap.utils
           .toArray<HTMLElement>("[data-article-image]", scope)
           .forEach((element) => {
-            const fromVars = { clipPath: "inset(8% 3% 8% 3%)", y: 22 };
-            gsap.set(element, fromVars);
-            const play = () =>
-              gsap.to(element, {
-                clipPath: "inset(0% 0% 0% 0%)",
-                y: 0,
-                duration: 0.92,
-                ease: GSAP_EASE.editorial,
-                overwrite: "auto",
-              });
-            const reset = () => {
-              gsap.killTweensOf(element);
-              gsap.set(element, fromVars);
-            };
-            ScrollTrigger.create({
-              trigger: element,
-              start: "top 88%",
-              end: "bottom 8%",
-              invalidateOnRefresh: true,
-              onEnter: play,
-              onEnterBack: play,
-              onLeave: reset,
-              onLeaveBack: reset,
-            });
+            cleanups.push(
+              createReplayTrigger(element, {
+                fromVars: { clipPath: "inset(10% 0% 0% 0%)", scale: 1.03 },
+                toVars: {
+                  clipPath: "inset(0% 0% 0% 0%)",
+                  scale: 1,
+                  duration: DURATION.plate,
+                  ease: GSAP_EASE.editorialInOut,
+                },
+              }),
+            );
           });
 
         gsap.utils
           .toArray<HTMLElement>("[data-article-quote]", scope)
           .forEach((element) => {
-            const fromVars = { autoAlpha: 0, x: 24 };
-            gsap.set(element, fromVars);
-            const play = () =>
-              gsap.to(element, {
-                autoAlpha: 1,
-                x: 0,
-                duration: 0.78,
-                ease: GSAP_EASE.fine,
-                overwrite: "auto",
-              });
-            const reset = () => {
-              gsap.killTweensOf(element);
-              gsap.set(element, fromVars);
-            };
-            ScrollTrigger.create({
-              trigger: element,
-              start: "top 88%",
-              end: "bottom 8%",
-              invalidateOnRefresh: true,
-              onEnter: play,
-              onEnterBack: play,
-              onLeave: reset,
-              onLeaveBack: reset,
-            });
+            cleanups.push(
+              createReplayTrigger(element, {
+                fromVars: { autoAlpha: 0, x: 20 },
+                toVars: {
+                  autoAlpha: 1,
+                  x: 0,
+                  duration: DURATION.fade,
+                  ease: GSAP_EASE.fine,
+                },
+              }),
+            );
           });
+
+        const onRefresh = () => ScrollTrigger.refresh();
+        window.addEventListener("signal:layout-refresh", onRefresh);
+
+        return () => {
+          cleanups.forEach((fn) => fn());
+          window.removeEventListener("signal:layout-refresh", onRefresh);
+        };
       });
       return () => media.revert();
     },

@@ -25,8 +25,16 @@ export function SiteHeader() {
           {site.name}
         </TransitionLink>
 
+        <TransitionLink
+          className="site-header__monogram monogram-mark"
+          href="/"
+          aria-label={`${site.name} monogram — return to cover`}
+        >
+          {site.monogram}
+        </TransitionLink>
+
         <div className="site-header__meta">
-          <span>{site.city}</span>
+          <span className="site-header__meta-city">{site.city}</span>
           <span className="site-header__meta-country">, {site.country}</span>
           <span className="site-header__sep" aria-hidden="true" />
           <LocalClock />

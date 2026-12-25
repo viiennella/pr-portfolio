@@ -3,22 +3,23 @@ import { useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { DURATION, GSAP_EASE } from "@/lib/motion";
+import { createReplayTrigger, DURATION, GSAP_EASE } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type Props = {
   children: ReactNode;
   className?: string;
-  /** When true, waits for preloader entry-complete or route transition reveal instead of ScrollTrigger */
+  /** When true, hero opening waits for preloader entry-complete or Folio Turn page-reveal */
   immediate?: boolean;
 };
 
 /**
- * Shared harmonic reveal scope for editorial pages.
- * - [data-reveal-hero] elements animate once on entry / route reveal.
- * - All other scroll-triggered elements replay cleanly whenever scrolled
- *   completely out of view and re-entered (bidirectional without flicker).
+ * Unified editorial reveal scope used across every route.
+ * - Initial entry animates [data-reveal-hero] elements once the preloader or Folio Turn clears.
+ * - ALL elements — including the homepage hero and every page heading — register with the same
+ *   dual-boundary hysteresis ScrollTrigger so they replay cleanly in both scroll directions
+ *   without flickering or snapping while visible.
  */
 export function EditorialReveal({
   children,
@@ -34,75 +35,145 @@ export function EditorialReveal({
 
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const playImmediate = () => {
-          const tl = gsap.timeline({ defaults: { overwrite: "auto" } });
-          const rules = scope.querySelectorAll<HTMLElement>(
-            "[data-reveal-rule][data-reveal-hero]",
-          );
-          const lines = scope.querySelectorAll<HTMLElement>(
-            "[data-reveal-line][data-reveal-hero]",
-          );
-          const fades = scope.querySelectorAll<HTMLElement>(
-            "[data-reveal-fade][data-reveal-hero]",
-          );
-          const plates = scope.querySelectorAll<HTMLElement>(
-            "[data-reveal-plate][data-reveal-hero]",
-          );
+        const cleanups: Array<() => void> = [];
 
-          if (rules.length) {
+        const ruleSpec = {
+          fromVars: { scaleX: 0, transformOrigin: "left center" },
+          toVars: {
+            scaleX: 1,
+            duration: DURATION.rule,
+            ease: GSAP_EASE.editorial,
+          },
+        };
+
+        const lineSpec = {
+          fromVars: { yPercent: 108, autoAlpha: 0.72 },
+          toVars: {
+            yPercent: 0,
+            autoAlpha: 1,
+            duration: DURATION.reveal,
+            ease: GSAP_EASE.editorial,
+          },
+        };
+
+        const plateSpec = {
+          fromVars: { clipPath: "inset(12% 0% 0% 0%)", scale: 1.04 },
+          toVars: {
+            clipPath: "inset(0% 0% 0% 0%)",
+            scale: 1,
+            duration: DURATION.plate,
+            ease: GSAP_EASE.editorialInOut,
+          },
+        };
+
+        const fadeSpec = {
+          fromVars: { y: 20, autoAlpha: 0 },
+          toVars: {
+            y: 0,
+            autoAlpha: 1,
+            duration: DURATION.fade,
+            ease: GSAP_EASE.fine,
+          },
+        };
+
+        const heroRules = scope.querySelectorAll<HTMLElement>(
+          "[data-reveal-rule][data-reveal-hero]",
+        );
+        const heroLines = scope.querySelectorAll<HTMLElement>(
+          "[data-reveal-line][data-reveal-hero]",
+        );
+        const heroFades = scope.querySelectorAll<HTMLElement>(
+          "[data-reveal-fade][data-reveal-hero]",
+        );
+        const heroPlates = scope.querySelectorAll<HTMLElement>(
+          "[data-reveal-plate][data-reveal-hero]",
+        );
+
+        let heroReplayBound = false;
+        const bindHeroReplay = () => {
+          if (heroReplayBound) return;
+          heroReplayBound = true;
+          heroRules.forEach((el) =>
+            cleanups.push(
+              createReplayTrigger(el, { ...ruleSpec, deferInitialSet: true }),
+            ),
+          );
+          heroLines.forEach((el) =>
+            cleanups.push(
+              createReplayTrigger(el, { ...lineSpec, deferInitialSet: true }),
+            ),
+          );
+          heroFades.forEach((el) =>
+            cleanups.push(
+              createReplayTrigger(el, { ...fadeSpec, deferInitialSet: true }),
+            ),
+          );
+          heroPlates.forEach((el) =>
+            cleanups.push(
+              createReplayTrigger(el, { ...plateSpec, deferInitialSet: true }),
+            ),
+          );
+          ScrollTrigger.refresh();
+        };
+
+        const playImmediate = () => {
+          const tl = gsap.timeline({
+            defaults: { overwrite: "auto" },
+            onComplete: bindHeroReplay,
+          });
+
+          if (heroRules.length) {
             tl.fromTo(
-              rules,
-              { scaleX: 0, transformOrigin: "left center" },
+              heroRules,
+              ruleSpec.fromVars,
               {
-                scaleX: 1,
-                duration: DURATION.rule,
-                ease: GSAP_EASE.editorial,
+                ...ruleSpec.toVars,
                 stagger: 0.08,
               },
               0,
             );
           }
-          if (lines.length) {
+          if (heroLines.length) {
             tl.fromTo(
-              lines,
-              { yPercent: 108, autoAlpha: 0.85 },
+              heroLines,
+              lineSpec.fromVars,
               {
-                yPercent: 0,
-                autoAlpha: 1,
-                duration: DURATION.reveal,
-                ease: GSAP_EASE.editorial,
+                ...lineSpec.toVars,
                 stagger: DURATION.stagger,
               },
               0.04,
             );
           }
-          if (fades.length) {
+          if (heroFades.length) {
             tl.fromTo(
-              fades,
-              { y: 18, autoAlpha: 0 },
+              heroFades,
+              fadeSpec.fromVars,
               {
-                y: 0,
-                autoAlpha: 1,
-                duration: 0.78,
-                ease: GSAP_EASE.fine,
+                ...fadeSpec.toVars,
                 stagger: 0.055,
               },
               0.16,
             );
           }
-          if (plates.length) {
+          if (heroPlates.length) {
             tl.fromTo(
-              plates,
-              { clipPath: "inset(100% 0% 0% 0%)", scale: 1.05 },
+              heroPlates,
+              plateSpec.fromVars,
               {
-                clipPath: "inset(0% 0% 0% 0%)",
-                scale: 1,
-                duration: DURATION.plate,
-                ease: GSAP_EASE.editorialInOut,
-                stagger: 0.09,
+                ...plateSpec.toVars,
+                stagger: 0.08,
               },
-              0.14,
+              0.12,
             );
+          }
+
+          if (
+            !heroRules.length &&
+            !heroLines.length &&
+            !heroFades.length &&
+            !heroPlates.length
+          ) {
+            bindHeroReplay();
           }
         };
 
@@ -127,109 +198,40 @@ export function EditorialReveal({
               once: true,
             });
           }
+        } else {
+          bindHeroReplay();
         }
 
-        // Helper for quiet bidirectional ScrollTrigger replay (no flicker inside band)
-        const bindReplay = (
-          el: HTMLElement,
-          fromVars: gsap.TweenVars,
-          toVars: gsap.TweenVars,
-          start = "top 88%",
-          end = "bottom 8%",
-        ) => {
-          gsap.set(el, fromVars);
-          const play = () =>
-            gsap.to(el, {
-              ...toVars,
-              overwrite: "auto",
-            });
-          const reset = () => {
-            gsap.killTweensOf(el);
-            gsap.set(el, fromVars);
-          };
-
-          ScrollTrigger.create({
-            trigger: el,
-            start,
-            end,
-            invalidateOnRefresh: true,
-            onEnter: play,
-            onEnterBack: play,
-            onLeave: reset,
-            onLeaveBack: reset,
-          });
-        };
-
+        // All non-hero elements across every page share the exact same unified replay lifecycle
         scope
           .querySelectorAll<HTMLElement>(
             "[data-reveal-rule]:not([data-reveal-hero])",
           )
-          .forEach((el) => {
-            bindReplay(
-              el,
-              { scaleX: 0, transformOrigin: "left center" },
-              { scaleX: 1, duration: DURATION.rule, ease: GSAP_EASE.editorial },
-              "top 92%",
-              "bottom 4%",
-            );
-          });
+          .forEach((el) => cleanups.push(createReplayTrigger(el, ruleSpec)));
 
         scope
           .querySelectorAll<HTMLElement>(
             "[data-reveal-line]:not([data-reveal-hero])",
           )
-          .forEach((el) => {
-            bindReplay(
-              el,
-              { yPercent: 106, autoAlpha: 0.72 },
-              {
-                yPercent: 0,
-                autoAlpha: 1,
-                duration: 0.92,
-                ease: GSAP_EASE.editorial,
-              },
-              "top 90%",
-              "bottom 6%",
-            );
-          });
+          .forEach((el) => cleanups.push(createReplayTrigger(el, lineSpec)));
 
         scope
           .querySelectorAll<HTMLElement>(
             "[data-reveal-plate]:not([data-reveal-hero])",
           )
-          .forEach((el) => {
-            bindReplay(
-              el,
-              { clipPath: "inset(10% 0% 0% 0%)", y: 20 },
-              {
-                clipPath: "inset(0% 0% 0% 0%)",
-                y: 0,
-                duration: 0.96,
-                ease: GSAP_EASE.editorial,
-              },
-              "top 88%",
-              "bottom 8%",
-            );
-          });
+          .forEach((el) => cleanups.push(createReplayTrigger(el, plateSpec)));
 
         scope
           .querySelectorAll<HTMLElement>(
             "[data-reveal-fade]:not([data-reveal-hero])",
           )
-          .forEach((el) => {
-            bindReplay(
-              el,
-              { y: 20, autoAlpha: 0 },
-              { y: 0, autoAlpha: 1, duration: 0.76, ease: GSAP_EASE.fine },
-              "top 90%",
-              "bottom 6%",
-            );
-          });
+          .forEach((el) => cleanups.push(createReplayTrigger(el, fadeSpec)));
 
         const onRefresh = () => ScrollTrigger.refresh();
         window.addEventListener("signal:layout-refresh", onRefresh);
 
         return () => {
+          cleanups.forEach((fn) => fn());
           window.removeEventListener("signal:layout-refresh", onRefresh);
           if (onReady) {
             window.removeEventListener("signal:entry-complete", onReady);
