@@ -51,6 +51,12 @@ BING_SITE_VERIFICATION=
 
 The contact form will not send messages until Turnstile, Upstash and Resend are configured.
 
+## Motion and components
+
+The paper grain uses the free React Bits `Noise` component, installed as editable TypeScript source in `src/components/effects/Noise.tsx`. It is configured as a static low-opacity texture (`fps={0}`) and adds no runtime package dependency. Source: https://reactbits.dev/animations/noise.
+
+`components.json` is configured for shadcn and the React Bits TS-TW registry. Components are committed as local source so their dependencies and behaviour remain under project control.
+
 ## Content and media
 
 - `src/data/site.ts`: identity, domain, location, services and contact details.

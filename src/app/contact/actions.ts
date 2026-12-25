@@ -13,11 +13,6 @@ export type ContactActionState = {
   fieldErrors?: Record<string, string[] | undefined>;
 };
 
-export const initialContactActionState: ContactActionState = {
-  status: "idle",
-  message: "",
-};
-
 function getRateLimiter() {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -104,7 +99,7 @@ export async function submitContact(
   }
 
   const requestHeaders = await headers();
-  const forwarded = requestHeaders.get("x-vercel-forwarded-for") ?? requestHeaders.get("x-forwarded-for");
+  const forwarded = requestHeaders.get("x-vercel-forwarded-for");
   const ip = forwarded?.split(",")[0]?.trim() || requestHeaders.get("x-real-ip") || "unknown";
   const limiter = getRateLimiter();
   if (!limiter) {

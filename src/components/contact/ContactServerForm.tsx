@@ -1,10 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { submitContact, initialContactActionState } from "@/app/contact/actions";
+import Link from "next/link";
+import { submitContact } from "@/app/contact/actions";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 
 type Props = { turnstileSiteKey: string };
+
+const initialContactActionState = { status: "idle" as const, message: "" };
 
 const interests = [
   ["media-relations", "Media relations & launches"],
@@ -19,7 +22,6 @@ const interests = [
 export function ContactServerForm({ turnstileSiteKey }: Props) {
   const [state, formAction, pending] = useActionState(submitContact, initialContactActionState);
   const [token, setToken] = useState("");
-  const [resetKey, setResetKey] = useState(0);
 
   if (state.status === "success") {
     return (
@@ -27,9 +29,7 @@ export function ContactServerForm({ turnstileSiteKey }: Props) {
         <p className="eyebrow">Correspondence / Received</p>
         <h2>The first page is in.</h2>
         <p>{state.message}</p>
-        <button className="text-link" type="button" onClick={() => { window.location.reload(); }}>
-          Send another enquiry ↗
-        </button>
+        <Link className="text-link" href="/contact">Send another enquiry ↗</Link>
       </section>
     );
   }
@@ -92,11 +92,9 @@ export function ContactServerForm({ turnstileSiteKey }: Props) {
       <input type="hidden" name="turnstileToken" value={token} />
       <div className="contact-form__verification">
         <TurnstileWidget
-          key={resetKey}
           siteKey={turnstileSiteKey}
           onToken={setToken}
           onExpire={() => setToken("")}
-          resetKey={resetKey}
         />
       </div>
       <p className="contact-form__privacy">Your details are used only to review and respond to this enquiry.</p>
