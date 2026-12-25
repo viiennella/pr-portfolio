@@ -27,7 +27,6 @@ export function EditorialDock() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [activeIdx, setActiveIdx] = useState(0);
-  const [tucked, setTucked] = useState(false);
   const [hiddenPath, setHiddenPath] = useState<string | null>(null);
   const lastYRef = useRef(0);
   const pauseTimerRef = useRef<number | null>(null);
@@ -57,17 +56,6 @@ export function EditorialDock() {
   }, [isHome]);
 
   useEffect(() => {
-    const footer = document.querySelector("footer.site-footer");
-    if (!footer) return;
-    const io = new IntersectionObserver(
-      ([entry]) => setTucked(entry.isIntersecting),
-      { threshold: 0.06 },
-    );
-    io.observe(footer);
-    return () => io.disconnect();
-  }, [pathname]);
-
-  useEffect(() => {
     lastYRef.current = window.scrollY;
     let ticking = false;
 
@@ -77,10 +65,19 @@ export function EditorialDock() {
       window.requestAnimationFrame(() => {
         const y = window.scrollY;
         const delta = y - lastYRef.current;
+        const maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const footer = document.querySelector<HTMLElement>("footer.site-footer");
+        const inFooter = footer
+          ? y + window.innerHeight >= footer.offsetTop + 40
+          : false;
+        const atBottom = maxScroll > 0 && y >= maxScroll - 80;
 
-        if (y < 90) {
+        // Keep navigation reliably visible at top, throughout the entire footer,
+        // and when scrolling upward or pausing. Never hide prematurely inside footer.
+        if (y < 90 || inFooter || atBottom) {
           setHiddenPath(null);
-        } else if (delta > 8) {
+        } else if (delta > 10) {
           setHiddenPath(pathname);
         } else if (delta < -6) {
           setHiddenPath(null);
@@ -90,7 +87,7 @@ export function EditorialDock() {
         if (pauseTimerRef.current) window.clearTimeout(pauseTimerRef.current);
         pauseTimerRef.current = window.setTimeout(() => {
           setHiddenPath(null);
-        }, 680);
+        }, 620);
 
         ticking = false;
       });
@@ -108,7 +105,7 @@ export function EditorialDock() {
     : { number: getRouteIndex(pathname), label: getRouteTitle(pathname) };
   const progress = isHome ? (activeIdx + 1) / HOME_SECTIONS.length : 1;
   const backLink = getContextualBack(pathname);
-  const hidden = tucked || hiddenPath === pathname;
+  const hidden = hiddenPath === pathname;
 
   return (
     <div className={`editorial-dock-wrap${hidden ? " is-tucked" : ""}`}>

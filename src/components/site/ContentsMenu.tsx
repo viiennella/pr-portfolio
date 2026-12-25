@@ -475,14 +475,16 @@ export function ContentsMenu() {
               </span>
             </div>
             <div className="contents-menu__preview-plate">
-              <Image
-                key={currentPreview.image}
-                src={currentPreview.image}
-                alt={currentPreview.alt}
-                fill
-                sizes="(max-width: 1023px) 120px, 340px"
-                className="contents-menu__plate-img"
-              />
+              {previews.map((item, idx) => (
+                <Image
+                  key={item.href}
+                  src={item.image}
+                  alt={idx === active ? item.alt : ""}
+                  fill
+                  sizes="(max-width: 1023px) 120px, 340px"
+                  className={`contents-menu__plate-img crossfade-plate${idx === active ? " is-active" : ""}`}
+                />
+              ))}
             </div>
             <p className="contents-menu__preview-note">
               {currentPreview.descriptor}
@@ -492,13 +494,16 @@ export function ContentsMenu() {
 
         <div className="contents-menu__mobile-strip" data-menu-chrome>
           <div className="contents-menu__mobile-thumb">
-            <Image
-              key={`mob-${currentPreview.image}`}
-              src={currentPreview.image}
-              alt=""
-              fill
-              sizes="64px"
-            />
+            {previews.map((item, idx) => (
+              <Image
+                key={`mob-${item.href}`}
+                src={item.image}
+                alt=""
+                fill
+                sizes="64px"
+                className={`crossfade-plate${idx === active ? " is-active" : ""}`}
+              />
+            ))}
           </div>
           <div className="contents-menu__mobile-meta">
             <span className="contents-menu__preview-index">

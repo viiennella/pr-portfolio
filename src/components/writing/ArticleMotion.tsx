@@ -25,12 +25,12 @@ export function ArticleMotion({ children }: { children: ReactNode }) {
         gsap.utils
           .toArray<HTMLElement>("[data-article-image]", scope)
           .forEach((element) => {
+            // Clip-path ONLY so hover zoom on child <img> never fights GSAP
             cleanups.push(
               createReplayTrigger(element, {
-                fromVars: { clipPath: "inset(10% 0% 0% 0%)", scale: 1.03 },
+                fromVars: { clipPath: "inset(10% 0% 0% 0%)" },
                 toVars: {
                   clipPath: "inset(0% 0% 0% 0%)",
-                  scale: 1,
                   duration: DURATION.plate,
                   ease: GSAP_EASE.editorialInOut,
                 },

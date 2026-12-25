@@ -11,7 +11,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
-import { DURATION, GSAP_EASE } from "@/lib/motion";
+import { DURATION, getTransitionChapter, GSAP_EASE } from "@/lib/motion";
 
 type TransitionApi = {
   navigate: (href: string, replace?: boolean) => void;
@@ -47,17 +47,26 @@ type Pending = {
 };
 
 /**
- * Folio Turn — Asymmetric Dual-Plane Editorial Broadsheet Transition
- * Pure deep ink (#171717) under-sheet + warm ivory (#F4F0E9) folio sheet sweep
- * continuously along one horizontal vector (~0.95s total), with outgoing page
- * recession and incoming counter-settle. Zero captions, zero seam bars, zero clutter.
+ * Editorial Aperture Turn — Slow, Cinematic Couture Page Transition (~1.44s)
+ *
+ * Phase 1 (0.00s -> 0.62s):
+ *   Outgoing page gently recedes in depth while a deep ink silk veil rises
+ *   smoothly via clip-path. The destination numeral and Bodoni italic title
+ *   glide cleanly into the quiet dark frame.
+ *
+ * Phase 2 (after route commit, ~0.68s):
+ *   The title lifts softly out as the ink veil parts upward ahead of a thin
+ *   warm ivory paper edge, revealing the incoming page settling smoothly into
+ *   place as hero typography rises seamlessly underneath.
  */
 export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const stageRef = useRef<HTMLDivElement>(null);
-  const inkSheetRef = useRef<HTMLDivElement>(null);
-  const ivorySheetRef = useRef<HTMLDivElement>(null);
+  const ivoryVeilRef = useRef<HTMLDivElement>(null);
+  const inkVeilRef = useRef<HTMLDivElement>(null);
+  const numeralRef = useRef<HTMLSpanElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
   const busyRef = useRef(false);
   const tokenRef = useRef(0);
   const pendingRef = useRef<Pending | null>(null);
@@ -65,28 +74,43 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   const previousPathRef = useRef(pathname);
   const [visible, setVisible] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [chapter, setChapter] = useState(() => getTransitionChapter(pathname));
 
   const cover = useCallback(
-    (direction: Direction, duration: number = DURATION.folioCover) => {
+    (
+      nextPath: string,
+      direction: Direction,
+      duration: number = DURATION.transitionCover,
+    ) => {
+      setChapter(getTransitionChapter(nextPath));
       setVisible(true);
       setIsTransitioning(true);
+
       const stage = stageRef.current;
-      const ink = inkSheetRef.current;
-      const ivory = ivorySheetRef.current;
+      const ivory = ivoryVeilRef.current;
+      const ink = inkVeilRef.current;
+      const numeral = numeralRef.current;
+      const title = titleRef.current;
       const shell = document.querySelector<HTMLElement>("#main-content");
-      if (!stage || !ink || !ivory) return Promise.resolve();
+      if (!stage || !ivory || !ink) return Promise.resolve();
 
       const mobile = isMobileViewport();
-      const enterFrom = direction === 1 ? 102 : -102;
-      const exitDrift = direction === 1 ? (mobile ? -2.5 : -4) : mobile ? 2.5 : 4;
-      const recessScale = mobile ? 0.985 : 0.965;
-      const origin = direction === 1 ? "left center" : "right center";
+      const enterClip =
+        direction === 1
+          ? "inset(100% 0% 0% 0%)"
+          : "inset(0% 0% 100% 0%)";
+      const exitY = direction === 1 ? (mobile ? -18 : -28) : mobile ? 18 : 28;
+      const recessScale = mobile ? 0.985 : 0.968;
 
-      gsap.killTweensOf([ink, ivory, shell].filter(Boolean));
-      gsap.set(ink, { xPercent: enterFrom, force3D: true });
-      gsap.set(ivory, { xPercent: enterFrom, force3D: true });
+      gsap.killTweensOf([ivory, ink, numeral, title, shell].filter(Boolean));
+      gsap.set(ivory, { clipPath: enterClip });
+      gsap.set(ink, { clipPath: enterClip });
+      if (numeral) gsap.set(numeral, { yPercent: 120, autoAlpha: 0 });
+      if (title) gsap.set(title, { yPercent: 125, autoAlpha: 0 });
       if (shell) {
-        gsap.set(shell, { transformOrigin: origin });
+        gsap.set(shell, {
+          transformOrigin: direction === 1 ? "center top" : "center bottom",
+        });
       }
 
       return new Promise<void>((resolve) => {
@@ -96,7 +120,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
           tl.to(
             shell,
             {
-              xPercent: exitDrift,
+              y: exitY,
               scale: recessScale,
               duration,
               ease: GSAP_EASE.folioIn,
@@ -106,29 +130,54 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
           );
         }
 
-        // Deep ink sheet leads slightly to catch editorial weight and shadow
+        // Warm ivory leading edge rises briefly ahead of matte ink curtain
         tl.to(
-          ink,
+          ivory,
           {
-            xPercent: 0,
+            clipPath: "inset(0% 0% 0% 0%)",
             duration: duration * 0.88,
             ease: GSAP_EASE.folioIn,
-            force3D: true,
           },
           0,
         );
 
-        // Warm ivory broadsheet glides right behind the ink leading edge
         tl.to(
-          ivory,
+          ink,
           {
-            xPercent: 0,
-            duration: duration * 0.9,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: duration * 0.92,
             ease: GSAP_EASE.folioIn,
-            force3D: true,
           },
-          0.065,
+          0.07,
         );
+
+        // Poised destination mark settles gently into the dark aperture
+        if (numeral) {
+          tl.to(
+            numeral,
+            {
+              yPercent: 0,
+              autoAlpha: 1,
+              duration: 0.42,
+              ease: GSAP_EASE.editorial,
+            },
+            duration * 0.56,
+          );
+        }
+        if (title) {
+          tl.to(
+            title,
+            {
+              yPercent: 0,
+              autoAlpha: 1,
+              duration: 0.52,
+              ease: GSAP_EASE.editorial,
+            },
+            duration * 0.62,
+          );
+        }
+        // Subtle stillness beat so the destination registers with calm authority
+        tl.to({}, { duration: 0.14 });
       });
     },
     [],
@@ -136,8 +185,10 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
 
   const reveal = useCallback(
     (moveFocus: boolean, direction: Direction = 1) => {
-      const ink = inkSheetRef.current;
-      const ivory = ivorySheetRef.current;
+      const ivory = ivoryVeilRef.current;
+      const ink = inkVeilRef.current;
+      const numeral = numeralRef.current;
+      const title = titleRef.current;
       const shell = document.querySelector<HTMLElement>("#main-content");
 
       const emitPageReveal = () => {
@@ -145,8 +196,10 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       };
 
       const finish = () => {
-        if (ink) gsap.set(ink, { xPercent: 102 });
-        if (ivory) gsap.set(ivory, { xPercent: 102 });
+        if (ivory) gsap.set(ivory, { clipPath: "inset(100% 0% 0% 0%)" });
+        if (ink) gsap.set(ink, { clipPath: "inset(100% 0% 0% 0%)" });
+        if (numeral) gsap.set(numeral, { yPercent: 120, autoAlpha: 0 });
+        if (title) gsap.set(title, { yPercent: 125, autoAlpha: 0 });
         if (shell) gsap.set(shell, { clearProps: "transform,transformOrigin" });
         setVisible(false);
         setIsTransitioning(false);
@@ -167,72 +220,96 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
         }
       };
 
-      if (!ink || !ivory || prefersReducedMotion()) {
+      if (!ivory || !ink || prefersReducedMotion()) {
         emitPageReveal();
         finish();
         return;
       }
 
       const mobile = isMobileViewport();
-      const exitTo = direction === 1 ? -102 : 102;
-      const settleFrom =
-        direction === 1 ? (mobile ? 2.5 : 3.5) : mobile ? -2.5 : -3.5;
-      const settleScale = mobile ? 1.015 : 1.025;
-      const origin = direction === 1 ? "right center" : "left center";
-      const dur = DURATION.folioReveal;
+      const exitClip =
+        direction === 1
+          ? "inset(0% 0% 100% 0%)"
+          : "inset(100% 0% 0% 0%)";
+      const settleY = direction === 1 ? (mobile ? 18 : 26) : mobile ? -18 : -26;
+      const settleScale = mobile ? 1.014 : 1.022;
+      const dur = DURATION.transitionReveal;
 
-      gsap.killTweensOf([ink, ivory, shell].filter(Boolean));
+      gsap.killTweensOf([ivory, ink, numeral, title, shell].filter(Boolean));
       if (shell) {
         gsap.set(shell, {
-          xPercent: settleFrom,
+          y: settleY,
           scale: settleScale,
-          transformOrigin: origin,
+          transformOrigin: direction === 1 ? "center top" : "center bottom",
           force3D: true,
         });
       }
 
       const tl = gsap.timeline({ onComplete: finish });
 
-      // Continue sweeping forward along the exact same horizontal vector (never backtrack)
-      tl.to(
-        ivory,
-        {
-          xPercent: exitTo,
-          duration: dur * 0.9,
-          ease: GSAP_EASE.folioOut,
-          force3D: true,
-        },
-        0.02,
-      );
+      // Lift chapter typography cleanly before parting the veil
+      if (numeral) {
+        tl.to(
+          numeral,
+          {
+            yPercent: -120,
+            autoAlpha: 0,
+            duration: 0.28,
+            ease: "power3.in",
+          },
+          0,
+        );
+      }
+      if (title) {
+        tl.to(
+          title,
+          {
+            yPercent: -125,
+            autoAlpha: 0,
+            duration: 0.32,
+            ease: "power3.in",
+          },
+          0.03,
+        );
+      }
 
-      // Deep ink edge trails smoothly behind the ivory folio as the new page emerges
+      // Ink curtain parts upward first, trailing a quiet warm ivory edge behind it
       tl.to(
         ink,
         {
-          xPercent: exitTo,
+          clipPath: exitClip,
           duration: dur * 0.92,
-          ease: GSAP_EASE.folioOut,
-          force3D: true,
+          ease: GSAP_EASE.editorialInOut,
         },
-        0.085,
+        0.14,
+      );
+
+      tl.to(
+        ivory,
+        {
+          clipPath: exitClip,
+          duration: dur * 0.94,
+          ease: GSAP_EASE.editorialInOut,
+        },
+        0.22,
       );
 
       if (shell) {
         tl.to(
           shell,
           {
-            xPercent: 0,
+            y: 0,
             scale: 1,
             duration: dur,
-            ease: GSAP_EASE.folioOut,
+            ease: GSAP_EASE.editorial,
             force3D: true,
           },
-          0.02,
+          0.18,
         );
       }
 
-      // Release hero typography reveal right as the broadsheet edge unveils the heading
-      tl.call(emitPageReveal, [], 0.16);
+      // Hero typography begins rising smoothly right as the aperture unveils it
+      tl.call(emitPageReveal, [], 0.34);
     },
     [],
   );
@@ -288,7 +365,7 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       window.dispatchEvent(
         new CustomEvent("signal:scroll-lock", { detail: { locked: true } }),
       );
-      coverPromiseRef.current = cover(1, DURATION.folioCover);
+      coverPromiseRef.current = cover(nextPath, 1, DURATION.transitionCover);
       void coverPromiseRef.current.then(() => {
         if (pendingRef.current?.token !== token) return;
         if (replace) router.replace(href);
@@ -346,7 +423,11 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       window.dispatchEvent(
         new CustomEvent("signal:scroll-lock", { detail: { locked: true } }),
       );
-      coverPromiseRef.current = cover(-1, DURATION.folioCover * 0.85);
+      coverPromiseRef.current = cover(
+        nextPath,
+        -1,
+        DURATION.transitionCover * 0.9,
+      );
       void coverPromiseRef.current.then(() => {
         if (pendingRef.current?.token !== token) return;
         if (window.location.pathname === previousPathRef.current)
@@ -367,17 +448,30 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         ref={stageRef}
-        className={`folio-turn${visible ? " is-visible" : ""}`}
+        className={`aperture-transition${visible ? " is-visible" : ""}`}
         aria-hidden="true"
       >
         <div
-          ref={inkSheetRef}
-          className="folio-turn__sheet folio-turn__sheet--ink"
+          ref={ivoryVeilRef}
+          className="aperture-transition__layer aperture-transition__layer--ivory"
         />
         <div
-          ref={ivorySheetRef}
-          className="folio-turn__sheet folio-turn__sheet--ivory"
-        />
+          ref={inkVeilRef}
+          className="aperture-transition__layer aperture-transition__layer--ink"
+        >
+          <div className="aperture-transition__caption">
+            <span className="aperture-transition__mask">
+              <span ref={numeralRef} className="aperture-transition__numeral">
+                {chapter.numeral}
+              </span>
+            </span>
+            <span className="aperture-transition__mask aperture-transition__mask--title">
+              <span ref={titleRef} className="aperture-transition__title">
+                {chapter.label}
+              </span>
+            </span>
+          </div>
+        </div>
       </div>
     </TransitionContext.Provider>
   );

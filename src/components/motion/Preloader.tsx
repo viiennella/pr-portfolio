@@ -175,8 +175,8 @@ export function Preloader({
             },
             0.48,
           )
-          // Fire reveal while curtains are in their final sweep so hero text rises seamlessly underneath.
-          .call(emitReveal, [], isMobile ? 0.96 : 1.16);
+          // Fire reveal cleanly as curtains reach their open stride so primed hero rises seamlessly.
+          .call(emitReveal, [], isMobile ? 1.0 : 1.24);
       });
     };
 

@@ -10,16 +10,17 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 type Props = {
   children: ReactNode;
   className?: string;
-  /** When true, hero opening waits for preloader entry-complete or Folio Turn page-reveal */
+  /** When true, hero opening waits cleanly for preloader entry-complete or route transition page-reveal */
   immediate?: boolean;
 };
 
 /**
  * Unified editorial reveal scope used across every route.
- * - Initial entry animates [data-reveal-hero] elements once the preloader or Folio Turn clears.
- * - ALL elements — including the homepage hero and every page heading — register with the same
- *   dual-boundary hysteresis ScrollTrigger so they replay cleanly in both scroll directions
- *   without flickering or snapping while visible.
+ * - Immediately primes [data-reveal-hero] elements into their hidden start state before
+ *   the preloader or page transition opens so there is zero flash-then-snap glitch.
+ * - Plates animate clip-path ONLY (never scale) so CSS image hover zooms never fight GSAP.
+ * - Every element — including homepage hero and inner page headings — replays cleanly
+ *   via dual-boundary off-screen hysteresis in both scroll directions.
  */
 export function EditorialReveal({
   children,
@@ -47,7 +48,8 @@ export function EditorialReveal({
         };
 
         const lineSpec = {
-          fromVars: { yPercent: 108, autoAlpha: 0.72 },
+          // Generous yPercent clears expanded glyph-safe descender padding on italic Bodoni Moda
+          fromVars: { yPercent: 128, autoAlpha: 0 },
           toVars: {
             yPercent: 0,
             autoAlpha: 1,
@@ -57,10 +59,10 @@ export function EditorialReveal({
         };
 
         const plateSpec = {
-          fromVars: { clipPath: "inset(12% 0% 0% 0%)", scale: 1.04 },
+          // Clip-path ONLY on outer plate so child <img> hover transforms never compete with GSAP
+          fromVars: { clipPath: "inset(12% 0% 0% 0%)" },
           toVars: {
             clipPath: "inset(0% 0% 0% 0%)",
-            scale: 1,
             duration: DURATION.plate,
             ease: GSAP_EASE.editorialInOut,
           },
@@ -113,19 +115,39 @@ export function EditorialReveal({
               createReplayTrigger(el, { ...plateSpec, deferInitialSet: true }),
             ),
           );
-          ScrollTrigger.refresh();
+        };
+
+        const primeHeroes = () => {
+          if (heroRules.length) gsap.set(heroRules, ruleSpec.fromVars);
+          if (heroLines.length) gsap.set(heroLines, lineSpec.fromVars);
+          if (heroFades.length) gsap.set(heroFades, fadeSpec.fromVars);
+          if (heroPlates.length) gsap.set(heroPlates, plateSpec.fromVars);
         };
 
         const playImmediate = () => {
           const tl = gsap.timeline({
             defaults: { overwrite: "auto" },
-            onComplete: bindHeroReplay,
+            onComplete: () => {
+              // Ensure clean resting inline styles and hand off ownership to replay triggers
+              if (heroLines.length) {
+                gsap.set(heroLines, { yPercent: 0, autoAlpha: 1 });
+              }
+              if (heroFades.length) {
+                gsap.set(heroFades, { y: 0, autoAlpha: 1 });
+              }
+              if (heroPlates.length) {
+                gsap.set(heroPlates, { clipPath: "inset(0% 0% 0% 0%)" });
+              }
+              if (heroRules.length) {
+                gsap.set(heroRules, { scaleX: 1 });
+              }
+              bindHeroReplay();
+            },
           });
 
           if (heroRules.length) {
-            tl.fromTo(
+            tl.to(
               heroRules,
-              ruleSpec.fromVars,
               {
                 ...ruleSpec.toVars,
                 stagger: 0.08,
@@ -134,9 +156,8 @@ export function EditorialReveal({
             );
           }
           if (heroLines.length) {
-            tl.fromTo(
+            tl.to(
               heroLines,
-              lineSpec.fromVars,
               {
                 ...lineSpec.toVars,
                 stagger: DURATION.stagger,
@@ -145,9 +166,8 @@ export function EditorialReveal({
             );
           }
           if (heroFades.length) {
-            tl.fromTo(
+            tl.to(
               heroFades,
-              fadeSpec.fromVars,
               {
                 ...fadeSpec.toVars,
                 stagger: 0.055,
@@ -156,9 +176,8 @@ export function EditorialReveal({
             );
           }
           if (heroPlates.length) {
-            tl.fromTo(
+            tl.to(
               heroPlates,
-              plateSpec.fromVars,
               {
                 ...plateSpec.toVars,
                 stagger: 0.08,
@@ -185,6 +204,10 @@ export function EditorialReveal({
           const isTransitioning =
             document.documentElement.dataset.routeTransition === "true";
 
+          // ALWAYS prime heroes into their clean initial hidden state immediately so they
+          // never flash fully visible behind the preloader or parting transition veil.
+          primeHeroes();
+
           if (isTransitioning) {
             onReady = () => playImmediate();
             window.addEventListener("signal:page-reveal", onReady, {
@@ -202,7 +225,6 @@ export function EditorialReveal({
           bindHeroReplay();
         }
 
-        // All non-hero elements across every page share the exact same unified replay lifecycle
         scope
           .querySelectorAll<HTMLElement>(
             "[data-reveal-rule]:not([data-reveal-hero])",

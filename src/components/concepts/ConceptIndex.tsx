@@ -290,16 +290,21 @@ export function ConceptIndex({ concepts }: { concepts: Concept[] }) {
               </div>
 
               <aside className="concept-index__preview" aria-hidden="true">
-                {activePreview && activePreview.coverImage ? (
+                {activePreview ? (
                   <div className="concept-preview">
                     <div className="concept-preview__image">
-                      <Image
-                        key={activePreview.slug}
-                        src={activePreview.coverImage}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 30vw, 1px"
-                      />
+                      {ledger.map((item) =>
+                        item.coverImage ? (
+                          <Image
+                            key={item.slug}
+                            src={item.coverImage}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1024px) 30vw, 1px"
+                            className={`crossfade-plate${item.slug === activePreview.slug ? " is-active" : ""}`}
+                          />
+                        ) : null,
+                      )}
                     </div>
                     <span className="folio">
                       FIG. {activePreview.number} · {activePreview.sector}

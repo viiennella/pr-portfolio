@@ -22,9 +22,9 @@ export const DURATION = {
   fade: 0.76,
   curtainIn: 0.62,
   curtainOut: 0.72,
-  /** Folio Turn total ~0.95s: ~0.45s outgoing turn + ~0.50s incoming settle */
-  folioCover: 0.45,
-  folioReveal: 0.5,
+  /** Cinematic Aperture Turn (~1.44s total deliberate editorial rhythm) */
+  transitionCover: 0.62,
+  transitionReveal: 0.68,
   stagger: 0.06,
 } as const;
 
@@ -32,6 +32,7 @@ export const DURATION = {
  * Dual-boundary ScrollTrigger hysteresis shared across all pages.
  * - Plays cleanly when an element enters the viewport from either direction.
  * - Resets only after leaving well outside the viewport so content never flickers.
+ * - Separates clip/opacity reveal ownership cleanly from CSS image hover transforms.
  */
 export const SCROLL_HYSTERESIS = {
   playStart: "top 92%",
@@ -56,23 +57,27 @@ export function createReplayTrigger(
   }
 
   let hasLeft = false;
+  let activeTween: gsap.core.Tween | null = null;
 
   const play = () => {
     hasLeft = false;
-    gsap.killTweensOf(el);
-    gsap.fromTo(el, fromVars, {
+    activeTween?.kill();
+    activeTween = gsap.fromTo(el, fromVars, {
       ...toVars,
       overwrite: "auto",
+      onComplete: () => {
+        activeTween = null;
+      },
     });
   };
 
   const reset = () => {
     hasLeft = true;
-    gsap.killTweensOf(el);
+    activeTween?.kill();
+    activeTween = null;
     gsap.set(el, fromVars);
   };
 
-  // Play trigger: fires when entering viewport from bottom or re-entering from top
   const playTrigger = ScrollTrigger.create({
     trigger: el,
     start: SCROLL_HYSTERESIS.playStart,
@@ -80,17 +85,16 @@ export function createReplayTrigger(
     invalidateOnRefresh: true,
     onEnter: () => {
       if (!deferInitialSet || hasLeft) {
-        play();
+        if (hasLeft || !activeTween) play();
       }
     },
     onEnterBack: () => {
       if (!deferInitialSet || hasLeft) {
-        play();
+        if (hasLeft || !activeTween) play();
       }
     },
   });
 
-  // Reset trigger: wider off-screen boundary prevents flickering while content is visible
   const resetTrigger = ScrollTrigger.create({
     trigger: el,
     start: SCROLL_HYSTERESIS.resetStart,
@@ -111,9 +115,35 @@ export function createReplayTrigger(
   }
 
   return () => {
+    activeTween?.kill();
     playTrigger.kill();
     resetTrigger.kill();
   };
+}
+
+export function getTransitionChapter(pathname: string): {
+  numeral: string;
+  label: string;
+} {
+  if (pathname.startsWith("/concepts/")) {
+    return { numeral: "02 / Dossier", label: "Study" };
+  }
+  if (pathname.startsWith("/concepts")) {
+    return { numeral: "02 / Archive", label: "Studies" };
+  }
+  if (pathname.startsWith("/writing/")) {
+    return { numeral: "03 / Essay", label: "Journal" };
+  }
+  if (pathname.startsWith("/writing")) {
+    return { numeral: "03 / Volume 01", label: "Journal" };
+  }
+  if (pathname.startsWith("/record")) {
+    return { numeral: "04 / Profile", label: "Curriculum" };
+  }
+  if (pathname.startsWith("/contact")) {
+    return { numeral: "05 / Desk", label: "Contact" };
+  }
+  return { numeral: "01 / Issue 01", label: "Cover" };
 }
 
 export const HOME_SECTIONS = [

@@ -267,8 +267,9 @@ html[data-scroll-locked="true"] {
 .line-mask {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  /* Generous glyph-safe padding preserves italic Bodoni Moda descenders (y, g, j, p, q) and overhangs */
+  padding: 0.08em 0.16em 0.36em 0.06em;
+  margin: -0.08em -0.16em -0.36em -0.06em;
 }
 
 .line-mask > span {
@@ -386,17 +387,79 @@ html[data-scroll-locked="true"] {
   border-bottom-color: var(--accent-sky);
 }
 
-/* Editorial sharp image plate */
+/* Editorial sharp image plate — GPU-isolated clip reveal + independent hover transform */
 .editorial-plate {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   background: var(--paper-soft);
   border: 1px solid rgba(23, 23, 23, 0.06);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.editorial-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 0.65s var(--ease-editorial);
 }
 
 .editorial-plate img {
   object-fit: cover;
-  transition: transform 0.9s var(--ease-editorial);
+  transform: translate3d(0, 0, 0) scale(1);
+  backface-visibility: hidden;
+  transition: transform 0.95s var(--ease-editorial);
+  will-change: transform;
+}
+
+/* Unified hover & keyboard focus treatment for ALL hero, portrait, dossier, article & card plates */
+@media (hover: hover) and (pointer: fine) {
+  .editorial-plate:hover img,
+  a:hover .editorial-plate img,
+  a:focus-visible .editorial-plate img,
+  .home-cover__plate-col:hover .editorial-plate img,
+  .home-pov__portrait:hover .editorial-plate img,
+  .dossier-cover__figure:hover .editorial-plate img,
+  .article-cover:hover .editorial-plate img,
+  .curriculum-about__portrait:hover .editorial-plate img {
+    transform: translate3d(0, -2px, 0) scale(1.045);
+  }
+
+  .editorial-plate:hover::after,
+  a:hover .editorial-plate::after,
+  a:focus-visible .editorial-plate::after,
+  .home-cover__plate-col:hover .editorial-plate::after,
+  .home-pov__portrait:hover .editorial-plate::after,
+  .dossier-cover__figure:hover .editorial-plate::after,
+  .article-cover:hover .editorial-plate::after,
+  .curriculum-about__portrait:hover .editorial-plate::after {
+    opacity: 0.06;
+  }
+}
+
+/* Pre-mounted crossfade image stack (zero unmount/remount flash during rapid cursor sweeps) */
+.crossfade-plate {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.035);
+  pointer-events: none;
+  backface-visibility: hidden;
+  transition:
+    opacity 0.42s var(--ease-fine),
+    transform 0.72s var(--ease-editorial);
+  will-change: opacity, transform;
+}
+
+.crossfade-plate.is-active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
 }
 
 /* ==========================================================================
@@ -640,10 +703,10 @@ html.skip-preloader .preloader {
 }
 
 /* ==========================================================================
-   ROUTE TRANSITION — FOLIO TURN (DUAL-PLANE IVORY & INK BROADSHEET)
+   ROUTE TRANSITION — EDITORIAL APERTURE TURN (~1.44s CINEMATIC)
    ========================================================================== */
 
-.folio-turn {
+.aperture-transition {
   position: fixed;
   inset: 0;
   z-index: 4200;
@@ -652,24 +715,71 @@ html.skip-preloader .preloader {
   overflow: hidden;
 }
 
-.folio-turn.is-visible {
+.aperture-transition.is-visible {
   pointer-events: auto;
   visibility: visible;
 }
 
-.folio-turn__sheet {
+.aperture-transition__layer {
   position: absolute;
   inset: 0;
-  will-change: transform;
-  transform: translate3d(102%, 0, 0);
+  will-change: clip-path;
+  clip-path: inset(100% 0% 0% 0%);
 }
 
-.folio-turn__sheet--ink {
-  background: var(--ink);
-}
-
-.folio-turn__sheet--ivory {
+.aperture-transition__layer--ivory {
   background: var(--paper);
+}
+
+.aperture-transition__layer--ink {
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 48px);
+}
+
+.aperture-transition__caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.aperture-transition__mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.08em 0.14em 0.24em;
+  margin: -0.08em -0.14em -0.24em;
+}
+
+.aperture-transition__mask--title {
+  padding-bottom: 0.34em;
+  margin-bottom: -0.34em;
+}
+
+.aperture-transition__numeral {
+  display: block;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent-sky);
+  will-change: transform, opacity;
+}
+
+.aperture-transition__title {
+  display: block;
+  font-family: var(--font-bodoni), "Didot", Georgia, serif;
+  font-size: clamp(2.4rem, 5.6vw, 4.6rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  will-change: transform, opacity;
 }
 
 /* ==========================================================================
@@ -1214,7 +1324,6 @@ html.skip-preloader .preloader {
 
 .contents-menu__plate-img {
   object-fit: cover;
-  animation: plateSwap 0.5s var(--ease-editorial);
 }
 
 .contents-menu__preview-note {
@@ -1254,7 +1363,8 @@ html.skip-preloader .preloader {
 .site-footer {
   background: var(--ink);
   color: var(--paper);
-  padding: clamp(56px, 7vw, 92px) 0 clamp(44px, 6vw, 68px);
+  /* Extra bottom breathing room ensures persistent EditorialDock never obscures legal copy */
+  padding: clamp(56px, 7vw, 92px) 0 clamp(104px, 11vw, 140px);
   border-top: 1px solid var(--rule-on-dark);
 }
 
@@ -1435,10 +1545,10 @@ html.skip-preloader .preloader {
   font-family: var(--font-bodoni), "Didot", Georgia, serif;
   font-size: clamp(3.35rem, 10.4vw, 9.75rem);
   font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.038em;
+  line-height: 0.96;
+  letter-spacing: -0.036em;
   color: var(--ink);
-  max-width: 14ch;
+  max-width: 15ch;
 }
 
 .home-cover__title em {
@@ -1709,9 +1819,6 @@ html.skip-preloader .preloader {
   aspect-ratio: 4 / 5;
 }
 
-.study-card__link:hover .editorial-plate img {
-  transform: scale(1.035);
-}
 
 .study-card__meta {
   display: flex;
@@ -1807,9 +1914,6 @@ html.skip-preloader .preloader {
   max-width: 520px;
 }
 
-.home-journal__feature-link:hover .editorial-plate img {
-  transform: scale(1.03);
-}
 
 .home-journal__feature-title {
   font-family: var(--font-bodoni), Georgia, serif;
@@ -2182,9 +2286,6 @@ html.skip-preloader .preloader {
   border-color: var(--rule-on-dark);
 }
 
-.study-spotlight__media:hover .editorial-plate img {
-  transform: scale(1.03);
-}
 
 .study-spotlight__caption {
   font-size: 0.65rem;
@@ -2229,9 +2330,6 @@ html.skip-preloader .preloader {
   aspect-ratio: 4 / 5;
 }
 
-.paired-study__link:hover .editorial-plate img {
-  transform: scale(1.035);
-}
 
 .paired-study__meta {
   display: flex;
@@ -2457,7 +2555,6 @@ html.skip-preloader .preloader {
 
 .concept-preview__image img {
   object-fit: cover;
-  animation: plateSwap 0.55s var(--ease-editorial);
 }
 
 @keyframes plateSwap {
@@ -2880,9 +2977,6 @@ html.skip-preloader .preloader {
   border-color: var(--rule-on-dark);
 }
 
-.journal-feature__image-link:hover .editorial-plate img {
-  transform: scale(1.03);
-}
 
 .journal-feature__copy {
   display: flex;
@@ -2954,9 +3048,6 @@ html.skip-preloader .preloader {
   width: 100%;
 }
 
-.journal-card__link:hover .editorial-plate img {
-  transform: scale(1.035);
-}
 
 .journal-card__meta {
   display: flex;
