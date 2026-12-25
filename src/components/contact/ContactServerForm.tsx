@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { submitContact } from "@/app/contact/actions";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
@@ -22,6 +22,14 @@ const interests = [
 export function ContactServerForm({ turnstileSiteKey }: Props) {
   const [state, formAction, pending] = useActionState(submitContact, initialContactActionState);
   const [token, setToken] = useState("");
+  const [resetKey, setResetKey] = useState(0);
+
+  useEffect(() => {
+    if (state.status === "error") {
+      setToken("");
+      setResetKey((current) => current + 1);
+    }
+  }, [state]);
 
   if (state.status === "success") {
     return (
@@ -92,6 +100,7 @@ export function ContactServerForm({ turnstileSiteKey }: Props) {
       <input type="hidden" name="turnstileToken" value={token} />
       <div className="contact-form__verification">
         <TurnstileWidget
+          resetKey={resetKey}
           siteKey={turnstileSiteKey}
           onToken={setToken}
           onExpire={() => setToken("")}

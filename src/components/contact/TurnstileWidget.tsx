@@ -24,7 +24,7 @@ type Props = {
   siteKey: string;
   onToken: (token: string) => void;
   onExpire: () => void;
-  resetKey: number;
+  resetKey?: number;
 };
 export function TurnstileWidget({
   siteKey,
