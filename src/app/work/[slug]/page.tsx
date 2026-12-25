@@ -25,6 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       locale: "en_LK",
       siteName: "Tevin Windsor",
+      locale: "en_LK",
+      siteName: "Tevin Windsor",
       title: `${study.title} | Tevin Windsor`,
       description: study.deck,
     },
