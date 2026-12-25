@@ -19,7 +19,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${service.title} Sri Lanka`,
     description: service.description,
     alternates: { canonical: `/services/${service.slug}` },
-    openGraph: { locale: "en_LK", siteName: "Tevin Windsor", title: `${service.title} | Tevin Windsor`, description: service.description },
+    openGraph: {
+      locale: "en_LK",
+      siteName: "Tevin Windsor",
+      title: `${service.title} | Tevin Windsor`,
+      description: service.description,
+    },
   };
 }
 
@@ -27,15 +32,42 @@ export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
   const service = getService(slug);
   if (!service) notFound();
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: service.title,
-    description: service.description,
-    serviceType: service.title,
-    provider: { "@type": "Person", name: siteConfig.identity.fullName, url: siteConfig.domain },
-    areaServed: { "@type": "Country", name: "Sri Lanka" },
-  };
+
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: service.title,
+      description: service.description,
+      serviceType: service.title,
+      provider: {
+        "@type": "Person",
+        name: siteConfig.identity.fullName,
+        url: siteConfig.domain,
+      },
+      areaServed: { "@type": "Country", name: "Sri Lanka" },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", siteConfig.domain).toString() },
+        { "@type": "ListItem", position: 2, name: "Services", item: new URL("/services", siteConfig.domain).toString() },
+        { "@type": "ListItem", position: 3, name: service.title, item: new URL(`/services/${service.slug}`, siteConfig.domain).toString() },
+      ],
+    },
+    ...(service.questions.length
+      ? [{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: service.questions.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: { "@type": "Answer", text: item.answer },
+          })),
+        }]
+      : []),
+  ];
 
   return (
     <main id="main-content" className="service-detail-page">
@@ -46,15 +78,49 @@ export default async function ServiceDetailPage({ params }: Props) {
         <p className="service-detail-hero__deck">{service.description}</p>
         <p className="folio">COLOMBO / KANDY / GALLE / ISLANDWIDE + REMOTE</p>
       </header>
+      <section className="service-detail-introduction section-wrap">
+        <p className="eyebrow">The perspective</p>
+        <p className="service-detail-introduction__copy">{service.introduction}</p>
+      </section>
       <section className="service-detail-body section-wrap">
-        <p className="eyebrow">The work</p>
-        <h2>Start with the problem, not the deliverable.</h2>
-        <p>Every engagement begins by understanding the situation, the people affected, the evidence available and the decision the communication needs to support. The scope and deliverables are agreed to fit the brief rather than forced into a standard package.</p>
+        <p className="eyebrow">Areas of focus</p>
+        <h2>What the work can address.</h2>
+        <ul className="service-focus-list">
+          {service.focusAreas.map((area, index) => (
+            <li key={area}><span>0{index + 1}</span><p>{area}</p></li>
+          ))}
+        </ul>
+      </section>
+      <section className="service-detail-process section-wrap">
+        <p className="eyebrow">A considered process</p>
+        <h2>Direction before deliverables.</h2>
         <div className="service-detail-principles">
-          <article><span>01</span><h3>Understand</h3><p>Clarify context, audiences, constraints and the questions that matter.</p></article>
-          <article><span>02</span><h3>Position</h3><p>Develop a credible narrative, supporting evidence and a practical route to reach people.</p></article>
-          <article><span>03</span><h3>Learn</h3><p>Review what was understood, what changed and what needs to happen next.</p></article>
+          {service.approach.map((step, index) => (
+            <article key={step.title}>
+              <span>0{index + 1}</span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </article>
+          ))}
         </div>
+      </section>
+      {service.questions.length > 0 && (
+        <section className="service-faq section-wrap" aria-labelledby="service-faq-title">
+          <p className="eyebrow">Questions worth asking</p>
+          <h2 id="service-faq-title">A few useful answers.</h2>
+          <div className="service-faq__list">
+            {service.questions.map((item) => (
+              <details key={item.question}>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="service-detail-cta section-wrap">
+        <p className="eyebrow">The next conversation</p>
+        <h2>Start with the question you are trying to answer.</h2>
         <Link className="button button--primary" href="/contact">Discuss this service ↗</Link>
       </section>
     </main>
