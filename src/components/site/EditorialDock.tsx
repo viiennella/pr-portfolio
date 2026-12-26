@@ -6,6 +6,7 @@ import { TransitionLink } from "@/components/site/TransitionLink";
 import { DURATION, HOME_SECTIONS } from "@/lib/motion";
 import { getRouteTitle } from "@/lib/route-titles";
 
+const TOP_ZONE_PX = 60;
 const SCROLL_THRESHOLD = 12;
 const IDLE_HIDE_MS = 2500;
 
@@ -30,12 +31,13 @@ function getContextualBack(pathname: string): { href: string; label: string } {
 /**
  * Predictive EditorialDock visibility state machine:
  * Priority order:
- *   1. Contents Menu open   -> always hidden
- *   2. Footer boundary hit  -> always hidden
- *   3. Dock hovered/focused -> always visible (cancels idle timer)
- *   4. Scroll down >12px    -> hidden
- *   5. Scroll up >12px      -> visible (starts 2.5s idle timer)
- *   6. Idle >= 2.5s         -> auto-hides cleanly
+ *   1. Contents Menu open        -> always hidden
+ *   2. Footer boundary hit       -> always hidden
+ *   3. At the top (y <= 60px)    -> always visible (never auto-hides so visitors can change pages)
+ *   4. Dock hovered / focused    -> always visible (cancels idle timer)
+ *   5. Scroll down > 12px        -> hidden
+ *   6. Scroll up > 12px          -> visible (starts 2.5s idle timer)
+ *   7. Idle >= 2.5s (y > 60px)   -> auto-hides cleanly
  */
 export function EditorialDock() {
   const pathname = usePathname();
@@ -51,6 +53,7 @@ export function EditorialDock() {
   const flagsRef = useRef({
     inFooter: false,
     menuOpen: false,
+    atTop: true,
     hovered: false,
     focused: false,
     scrollHidden: false,
@@ -69,37 +72,46 @@ export function EditorialDock() {
     const nextHidden =
       f.menuOpen ||
       f.inFooter ||
-      (!f.hovered && !f.focused && (f.scrollHidden || f.idleHidden));
+      (!f.atTop && !f.hovered && !f.focused && (f.scrollHidden || f.idleHidden));
     setHidden((prev) => (prev === nextHidden ? prev : nextHidden));
   }, []);
 
   const scheduleIdleHide = useCallback(() => {
     clearIdleTimer();
     const f = flagsRef.current;
-    if (f.menuOpen || f.inFooter || f.hovered || f.focused) return;
+    // Never auto-hide while at the top of the page, in menu/footer, or interacted with
+    if (f.atTop || f.menuOpen || f.inFooter || f.hovered || f.focused) return;
     idleTimerRef.current = window.setTimeout(() => {
       idleTimerRef.current = null;
       const cur = flagsRef.current;
-      if (cur.menuOpen || cur.inFooter || cur.hovered || cur.focused) return;
+      if (cur.atTop || cur.menuOpen || cur.inFooter || cur.hovered || cur.focused) {
+        return;
+      }
       cur.idleHidden = true;
       syncVisibility();
     }, IDLE_HIDE_MS);
   }, [clearIdleTimer, syncVisibility]);
 
-  // Route entry: reset transient flags cleanly and start visible with idle countdown
+  // Route entry: reset transient flags and stay visible at the top
   useEffect(() => {
     const f = flagsRef.current;
+    const y = window.scrollY;
     f.inFooter = false;
     f.menuOpen = false;
+    f.atTop = y <= TOP_ZONE_PX;
     f.scrollHidden = false;
     f.idleHidden = false;
     f.hovered = false;
     f.focused = false;
-    lastYRef.current = window.scrollY;
+    lastYRef.current = y;
     accumDeltaRef.current = 0;
     const raf = window.requestAnimationFrame(() => {
       syncVisibility();
-      scheduleIdleHide();
+      if (!f.atTop) {
+        scheduleIdleHide();
+      } else {
+        clearIdleTimer();
+      }
     });
     return () => {
       window.cancelAnimationFrame(raf);
@@ -181,16 +193,19 @@ export function EditorialDock() {
         accumDeltaRef.current += delta;
 
         const f = flagsRef.current;
+        f.atTop = y <= TOP_ZONE_PX;
+
         if (f.menuOpen || f.inFooter) {
           ticking = false;
           return;
         }
 
-        if (y <= 60) {
+        if (f.atTop) {
+          accumDeltaRef.current = 0;
           f.scrollHidden = false;
           f.idleHidden = false;
+          clearIdleTimer();
           syncVisibility();
-          scheduleIdleHide();
         } else if (accumDeltaRef.current > SCROLL_THRESHOLD) {
           accumDeltaRef.current = 0;
           f.scrollHidden = true;
