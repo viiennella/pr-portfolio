@@ -1,3 +1,11 @@
+const DEFAULT_PUBLIC_SITE_URL = "https://tevinwindsor-pr-portfolio.vercel.app";
+const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "";
+const isLocalOrigin =
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(rawSiteUrl);
+const normalizedSiteUrl = (
+  !rawSiteUrl || isLocalOrigin ? DEFAULT_PUBLIC_SITE_URL : rawSiteUrl
+).replace(/\/+$/, "");
+
 export const site = {
   name: "Tevin Windsor",
   monogram: "TW",
@@ -12,9 +20,9 @@ export const site = {
   legalCvName: "Tevin Wijeratne",
   availability: "Open to internships, entry-level roles & select collaborations",
   linkedinUrl: "https://www.linkedin.com/in/tevinwijeratne/",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: normalizedSiteUrl,
   description:
-    "Editorial portfolio of Tevin Windsor in Colombo, Sri Lanka — transitioning into public relations, reputation strategy, and cultural communications.",
+    "Tevin Windsor (Tevin Wijeratne) — public relations and strategic communications portfolio in Colombo, Sri Lanka. Reputation, media, and cultural press.",
 } as const;
 
 export const focusPillars = [

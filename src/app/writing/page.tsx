@@ -5,14 +5,33 @@ import { getVisiblePosts } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Journal",
+  title: "Journal — PR Essays & Notes",
   description:
-    "Essays and working notes on reputation, media, leadership, culture, timing, and strategic judgement.",
+    "Read public relations essays and critical notes by Tevin Windsor in Colombo, Sri Lanka on reputation, journalism, leadership, and culture.",
   alternates: { canonical: "/writing" },
   openGraph: {
-    title: `Journal — ${site.name}`,
+    type: "website",
+    locale: "en_LK",
+    url: `${site.url}/writing`,
+    siteName: site.name,
+    title: `Journal — PR Essays & Notes | ${site.name}`,
     description:
-      "Communication is a form of judgement before it is a form of output.",
+      "Read public relations essays and critical notes by Tevin Windsor in Colombo, Sri Lanka on reputation, journalism, leadership, and culture.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${site.name} — Public Relations Journal, ${site.location}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Journal — PR Essays & Notes | ${site.name}`,
+    description:
+      "Read public relations essays and critical notes by Tevin Windsor in Colombo, Sri Lanka on reputation, journalism, leadership, and culture.",
+    images: ["/twitter-image"],
   },
 };
 

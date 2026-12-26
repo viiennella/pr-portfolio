@@ -11,14 +11,33 @@ import { getVisibleRecordEntries } from "@/lib/content";
 import { focusPillars, site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Curriculum",
+  title: "Curriculum — Background & CV",
   description:
-    "About Tevin Windsor, verified education and experience, priority focus pillars, and downloadable CV.",
+    "Verified education, experience, and public relations focus areas for Tevin Windsor in Colombo, Sri Lanka, with a downloadable CV.",
   alternates: { canonical: "/record" },
   openGraph: {
-    title: `Curriculum — ${site.name}`,
+    type: "website",
+    locale: "en_LK",
+    url: `${site.url}/record`,
+    siteName: site.name,
+    title: `Curriculum — Background & CV | ${site.name}`,
     description:
-      "Background, career transition into PR & strategic communications, verified credentials, and CV.",
+      "Verified education, experience, and public relations focus areas for Tevin Windsor in Colombo, Sri Lanka, with a downloadable CV.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${site.name} — Curriculum & Background, ${site.location}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Curriculum — Background & CV | ${site.name}`,
+    description:
+      "Verified education, experience, and public relations focus areas for Tevin Windsor in Colombo, Sri Lanka, with a downloadable CV.",
+    images: ["/twitter-image"],
   },
 };
 
@@ -69,7 +88,7 @@ export default function RecordPage() {
               >
                 <Image
                   src="/images/hero/portrait.avif"
-                  alt="Editorial portrait of Tevin Windsor."
+                  alt="Editorial portrait of Tevin Windsor, public relations practitioner based in Colombo, Sri Lanka."
                   fill
                   priority
                   sizes="(max-width: 767px) 260px, 300px"

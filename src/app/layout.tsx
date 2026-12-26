@@ -11,22 +11,46 @@ import { InlineScript } from "@/components/inline-script";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — ${site.descriptor}`,
+    default: `${site.name} — Public Relations & Strategic Communications`,
     template: `%s — ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
   referrer: "strict-origin-when-cross-origin",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     type: "website",
-    title: `${site.name} — ${site.descriptor}`,
+    locale: "en_LK",
+    url: site.url,
+    title: `${site.name} — Public Relations & Strategic Communications`,
     description: site.description,
     siteName: site.name,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${site.name} — Public Relations Portfolio, ${site.location}`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} — ${site.descriptor}`,
+    title: `${site.name} — Public Relations & Strategic Communications`,
     description: site.description,
+    images: ["/twitter-image"],
   },
 };
 

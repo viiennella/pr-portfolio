@@ -5,14 +5,33 @@ import { getVisibleConcepts } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Studies",
+  title: "Studies — PR Strategy Dossiers",
   description:
-    "Self-initiated strategic dossiers exploring reputation, positioning, launches, and cultural partnerships.",
+    "Explore six self-initiated public relations dossiers by Tevin Windsor in Sri Lanka covering reputation, positioning, launches, and cultural press.",
   alternates: { canonical: "/concepts" },
   openGraph: {
-    title: `Studies — ${site.name}`,
+    type: "website",
+    locale: "en_LK",
+    url: `${site.url}/concepts`,
+    siteName: site.name,
+    title: `Studies — PR Strategy Dossiers | ${site.name}`,
     description:
-      "Different rooms. Different stakes. One question: what should people understand, remember, and repeat?",
+      "Explore six self-initiated public relations dossiers by Tevin Windsor in Sri Lanka covering reputation, positioning, launches, and cultural press.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${site.name} — Public Relations Studies, ${site.location}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Studies — PR Strategy Dossiers | ${site.name}`,
+    description:
+      "Explore six self-initiated public relations dossiers by Tevin Windsor in Sri Lanka covering reputation, positioning, launches, and cultural press.",
+    images: ["/twitter-image"],
   },
 };
 

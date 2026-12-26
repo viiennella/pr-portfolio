@@ -4,13 +4,33 @@ import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: "Contact — Public Relations Enquiries",
   description:
-    "Start a conversation about internships, entry-level PR roles, editorial collaborations, or strategic communications.",
+    "Contact Tevin Windsor in Colombo, Sri Lanka for public relations internships, junior roles, editorial collaborations, and communications enquiries.",
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: `Contact — ${site.name}`,
-    description: "Bring the question. We can work out the story from there.",
+    type: "website",
+    locale: "en_LK",
+    url: `${site.url}/contact`,
+    siteName: site.name,
+    title: `Contact — Public Relations Enquiries | ${site.name}`,
+    description:
+      "Contact Tevin Windsor in Colombo, Sri Lanka for public relations internships, junior roles, editorial collaborations, and communications enquiries.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `Contact ${site.name} — ${site.location}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Contact — Public Relations Enquiries | ${site.name}`,
+    description:
+      "Contact Tevin Windsor in Colombo, Sri Lanka for public relations internships, junior roles, editorial collaborations, and communications enquiries.",
+    images: ["/twitter-image"],
   },
 };
 

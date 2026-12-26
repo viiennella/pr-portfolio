@@ -1,8 +1,39 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { EditorialReveal } from "@/components/motion/EditorialReveal";
 import { TransitionLink } from "@/components/site/TransitionLink";
 import { getVisibleConcepts, getVisiblePosts } from "@/lib/content";
 import { focusPillars, site } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: `${site.name} — Public Relations Portfolio, ${site.country}`,
+  },
+  description: site.description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_LK",
+    url: site.url,
+    siteName: site.name,
+    title: `${site.name} — Public Relations Portfolio, ${site.country}`,
+    description: site.description,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${site.name} — Public Relations Portfolio, ${site.location}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} — Public Relations Portfolio, ${site.country}`,
+    description: site.description,
+    images: ["/twitter-image"],
+  },
+};
 
 export default function HomePage() {
   const concepts = getVisibleConcepts();
@@ -55,9 +86,9 @@ export default function HomePage() {
         <div className="site-container home-cover__lower">
           <div className="home-cover__copy" data-reveal-fade data-reveal-hero>
             <p className="home-cover__standfirst">
-              An emerging communications portfolio built in Colombo. I study
-              reputation, positioning, and cultural narratives — assembling
-              rigorous thinking before asking for a seat in the room.
+              Tevin Windsor — a public relations portfolio built in Colombo, Sri
+              Lanka. I study reputation, positioning, and cultural narratives —
+              assembling rigorous thinking before asking for a seat in the room.
             </p>
             <div className="home-cover__actions">
               <TransitionLink href="/concepts" className="cta-primary">
@@ -108,7 +139,7 @@ export default function HomePage() {
               <div className="editorial-plate home-pov__portrait-frame" data-reveal-plate>
                 <Image
                   src="/images/hero/portrait.avif"
-                  alt="Editorial portrait of Tevin Windsor."
+                  alt="Editorial portrait of Tevin Windsor, public relations practitioner based in Colombo, Sri Lanka."
                   fill
                   sizes="(max-width: 767px) 250px, 250px"
                 />

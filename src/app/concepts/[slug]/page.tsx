@@ -16,17 +16,27 @@ export async function generateMetadata({
   const { slug } = await params;
   const concept = getConcept(slug);
   if (!concept) return { title: "Study not found" };
+  const imageList = concept.coverImage
+    ? [{ url: concept.coverImage, alt: concept.coverAlt }]
+    : [{ url: "/opengraph-image", width: 1200, height: 630, alt: concept.title }];
   return {
     title: concept.title,
     description: concept.deck,
     alternates: { canonical: `/concepts/${concept.slug}` },
     openGraph: {
       type: "article",
+      locale: "en_LK",
+      url: `${site.url}/concepts/${concept.slug}`,
+      siteName: site.name,
       title: `${concept.title} — ${site.name}`,
       description: concept.deck,
-      images: concept.coverImage
-        ? [{ url: concept.coverImage, alt: concept.coverAlt }]
-        : undefined,
+      images: imageList,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${concept.title} — ${site.name}`,
+      description: concept.deck,
+      images: [concept.coverImage ?? "/twitter-image"],
     },
   };
 }
