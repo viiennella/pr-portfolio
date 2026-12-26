@@ -99,7 +99,10 @@ export function ArticlePage({
 
           <div className="article-reading-layout">
             <aside className="article-margin-note">
-              <TransitionLink href="/writing" className="dossier-rail__back">
+              <TransitionLink
+                href="/writing#journal-carousel"
+                className="dossier-rail__back"
+              >
                 ← All essays
               </TransitionLink>
               <span>The question</span>
@@ -148,7 +151,7 @@ export function ArticlePage({
             <div>
               <p className="eyebrow eyebrow--on-dark">Journal index</p>
               <TransitionLink
-                href="/writing"
+                href="/writing#journal-carousel"
                 className="text-link text-link--on-dark dossier-next__index-link"
               >
                 <span>← All Journal entries</span>

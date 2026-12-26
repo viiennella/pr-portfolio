@@ -514,7 +514,7 @@ const CircularCarousel = ({
         image.onerror = () => resolve();
         image.src = src;
       });
-    const timeout = new Promise<void>(resolve => setTimeout(resolve, 2400));
+    const timeout = new Promise<void>(resolve => setTimeout(resolve, 800));
     Promise.race([Promise.all(sources.map(load)), timeout]).then(() => {
       if (cancelled) return;
       const state = stateRef.current;
@@ -854,7 +854,7 @@ const CircularCarousel = ({
     let target = -index * s.step;
     target += 360 * Math.round((state.angle - target) / 360);
     state.target = target;
-    state.holdUntil = performance.now() + 2800;
+    state.holdUntil = performance.now() + 1200;
     wakeRef.current();
   }, []);
 
@@ -863,7 +863,7 @@ const CircularCarousel = ({
     const s = settingsRef.current;
     const base = state.target ?? Math.round(state.angle / s.step) * s.step;
     state.target = base - delta * s.step * (s.layout.inward ? -1 : 1);
-    state.holdUntil = performance.now() + 2800;
+    state.holdUntil = performance.now() + 1200;
     wakeRef.current();
   }, []);
 

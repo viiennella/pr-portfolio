@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import type { Article } from "@/types/content";
 import { useRouteTransition } from "@/components/motion/RouteTransitionProvider";
@@ -8,11 +8,32 @@ import CircularCarousel, {
   type CircularCarouselItem,
 } from "@/components/writing/CircularCarousel";
 
+const MOBILE_QUERY = "(max-width: 767px)";
+
+function subscribeMobile(onStoreChange: () => void) {
+  const mql = window.matchMedia(MOBILE_QUERY);
+  mql.addEventListener("change", onStoreChange);
+  return () => mql.removeEventListener("change", onStoreChange);
+}
+
+function getMobileSnapshot() {
+  return window.matchMedia(MOBILE_QUERY).matches;
+}
+
+function getServerMobileSnapshot() {
+  return false;
+}
+
 export function WritingIndex({ posts }: { posts: Article[] }) {
   const { navigate } = useRouteTransition();
   const [activeIndex, setActiveIndex] = useState(0);
+  const isMobile = useSyncExternalStore(
+    subscribeMobile,
+    getMobileSnapshot,
+    getServerMobileSnapshot,
+  );
 
-  // Every article that was reachable via the tabs appears as a card in the carousel.
+  // Every essay remains reachable from the Orbit carousel.
   const carouselItems = useMemo<CircularCarouselItem[]>(
     () =>
       posts.map((post) => ({
@@ -39,83 +60,9 @@ export function WritingIndex({ posts }: { posts: Article[] }) {
 
   const activePost = posts[activeIndex] ?? posts[0];
   const featured = posts.find((post) => post.featured) ?? posts[0];
-  const remaining = posts.filter((post) => post.slug !== featured?.slug);
 
   return (
     <div className="journal-archive">
-      {/* Official React Bits CircularCarousel directly replacing the category tabs */}
-      {posts.length > 0 ? (
-        <section
-          className="band band--white journal-carousel-band"
-          aria-label="Journal archive carousel"
-        >
-          <div className="site-container journal-carousel__head">
-            <p className="eyebrow">Browse the journal · Drag or select</p>
-            <span className="folio">
-              {String(posts.length).padStart(2, "0")} illustrated essays
-            </span>
-          </div>
-
-          <div className="journal-carousel__stage">
-            <CircularCarousel
-              items={carouselItems}
-              preset="panorama"
-              intro="spin"
-              cardWidth={220}
-              aspectRatio={0.75}
-              speed={14}
-              captions
-              gap={25}
-              tilt={0}
-              curve={1}
-              perspective={1800}
-              autoplay="drift"
-              interval={3}
-              direction="left"
-              momentum={0.6}
-              snap
-              pauseOnHover
-              focusOnClick
-              draggable
-              parallax={0.3}
-              stretch={0.5}
-              fadeColor="#ffffff"
-              depthFade={0.55}
-              innerShade={0.6}
-              cornerRadius={12}
-              onChange={setActiveIndex}
-              onItemClick={handleItemClick}
-              className="journal-carousel__ring"
-            />
-          </div>
-
-          {activePost ? (
-            <div className="site-container journal-carousel__bar">
-              <div className="journal-carousel__meta">
-                <span className="folio">
-                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                  {String(posts.length).padStart(2, "0")} ·{" "}
-                  {activePost.category}
-                </span>
-                <span className="journal-carousel__reading">
-                  {activePost.readingMinutes} min read
-                </span>
-              </div>
-
-              <TransitionLink
-                href={`/writing/${activePost.slug}`}
-                className="text-link journal-carousel__cta"
-              >
-                <span>Read essay</span>
-                <span className="cta-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </TransitionLink>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-
       {/* Featured essay on deep ink band */}
       {featured ? (
         <section className="band band--ink journal-feature-band">
@@ -178,63 +125,73 @@ export function WritingIndex({ posts }: { posts: Article[] }) {
         </section>
       ) : null}
 
-      {/* Remaining essays editorial grid on warm ivory */}
-      {remaining.length > 0 ? (
-        <section className="band band--paper journal-grid-band">
-          <div className="site-container">
-            <div className="studies-band-head" data-reveal-fade>
-              <p className="eyebrow">Volume 01 · Essays</p>
-              <span className="folio">
-                {String(remaining.length).padStart(2, "0")} illustrated entries
-              </span>
-            </div>
-
-            <div className="journal-card-grid">
-              {remaining.map((post, index) => (
-                <article
-                  className="journal-card"
-                  key={post.slug}
-                  data-reveal-fade
-                >
-                  <TransitionLink
-                    href={`/writing/${post.slug}`}
-                    className="journal-card__link"
-                  >
-                    {post.coverImage ? (
-                      <div className="editorial-plate journal-card__plate">
-                        <Image
-                          src={post.coverImage}
-                          alt={post.coverAlt}
-                          fill
-                          sizes="(max-width: 767px) 92vw, (max-width: 1199px) 46vw, 420px"
-                        />
-                      </div>
-                    ) : null}
-                    <div className="journal-card__meta">
-                      <span>
-                        {String(index + 1).padStart(2, "0")} · {post.category}
-                      </span>
-                      <span>{post.readingMinutes} min read</span>
-                    </div>
-                    <h3 className="journal-card__title">{post.title}</h3>
-                    <p className="journal-card__standfirst">
-                      {post.standfirst}
-                    </p>
-                    <div className="journal-card__foot">
-                      <span>
-                        {post.status === "sample"
-                          ? "Editorial draft"
-                          : "Published"}
-                      </span>
-                      <span className="cta-arrow" aria-hidden="true">
-                        ↗
-                      </span>
-                    </div>
-                  </TransitionLink>
-                </article>
-              ))}
-            </div>
+      {/* Orbit carousel directly below Featured (replaces the Essays grid) */}
+      {posts.length > 0 ? (
+        <section
+          id="journal-carousel"
+          className="band band--white journal-carousel-band"
+          aria-label="Journal essays carousel"
+        >
+          <div className="site-container journal-carousel__head">
+            <p className="eyebrow">Browse all essays · Drag, hover or select</p>
+            <span className="folio">
+              {String(posts.length).padStart(2, "0")} illustrated essays
+            </span>
           </div>
+
+          <div className="journal-carousel__stage">
+            <CircularCarousel
+              items={carouselItems}
+              preset="orbit"
+              intro="rise"
+              cardWidth={isMobile ? 155 : 260}
+              aspectRatio={0.75}
+              speed={18}
+              captions
+              gap={isMobile ? 18 : 26}
+              autoplay="drift"
+              direction="left"
+              momentum={0.25}
+              snap={false}
+              pauseOnHover
+              focusOnClick
+              draggable
+              parallax={0.25}
+              stretch={0.35}
+              fadeColor="#ffffff"
+              depthFade={0.28}
+              innerShade={0.6}
+              cornerRadius={12}
+              onChange={setActiveIndex}
+              onItemClick={handleItemClick}
+              className="journal-carousel__ring"
+            />
+          </div>
+
+          {activePost ? (
+            <div className="site-container journal-carousel__bar">
+              <div className="journal-carousel__meta">
+                <span className="folio">
+                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                  {String(posts.length).padStart(2, "0")} ·{" "}
+                  {activePost.category}
+                </span>
+                <span className="journal-carousel__reading">
+                  {activePost.readingMinutes} min read
+                </span>
+              </div>
+
+              <TransitionLink
+                href={`/writing/${activePost.slug}`}
+                className="text-link journal-carousel__cta"
+              >
+                <span>Read essay</span>
+                <span className="cta-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </TransitionLink>
+            </div>
+          ) : null}
         </section>
       ) : null}
     </div>
