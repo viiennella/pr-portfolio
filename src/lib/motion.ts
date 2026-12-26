@@ -28,6 +28,11 @@ export const DURATION = {
   /** EditorialDock deliberate hide/reveal rhythm */
   dockHide: 0.72,
   dockReveal: 0.78,
+  /** Journal & Studies cinematic tab switching rhythm */
+  tabOut: 0.24,
+  tabIn: 0.48,
+  tabIndicator: 0.38,
+  tabStagger: 0.05,
   stagger: 0.06,
 } as const;
 

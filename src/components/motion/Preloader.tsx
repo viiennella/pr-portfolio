@@ -275,11 +275,12 @@ export function Preloader({
         countFonts();
       }
 
+      const countedImages = new WeakSet<HTMLImageElement>();
+
       images.forEach((img) => {
-        if (ignoreSession) delete img.dataset.counted;
         const settle = () => {
-          if (img.dataset.counted) return;
-          img.dataset.counted = "true";
+          if (countedImages.has(img)) return;
+          countedImages.add(img);
           tick();
         };
         if (img.complete) {
